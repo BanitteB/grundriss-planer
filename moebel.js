@@ -59,7 +59,7 @@ window.Moebel = (() => {
       chrom: S({ color: '#d5d8da', roughness: .2, metalness: .7 }), kupfer: S({ color: '#c48a6c', roughness: .2, metalness: .6 }),
       weiss: S({ color: '#efeeea' }), glas: S({ color: '#bcdbe8', transparent: true, opacity: .2, roughness: .1, depthWrite: false }),
       spiegel: S({ color: '#b9c6cc', roughness: .08, metalness: .75 }), schirm: S({ color: '#fff0d2', emissive: '#ffd79a', emissiveIntensity: .75 }),
-      anthrazit: S({ color: '#2f3133', roughness: .75 }), eiGrau: S({ color: '#4a4b4c', roughness: .38, metalness: .15 }), rot: S({ color: '#b93620', roughness: .35 }), weissGlanz: S({ color: '#f3f2ee', roughness: .25 }),
+      anthrazit: S({ color: '#2f3133', roughness: .75 }), anthrazitD: S({ color: '#1a1c1e', roughness: .7 }), eiGrau: S({ color: '#4a4b4c', roughness: .38, metalness: .15 }), rot: S({ color: '#b93620', roughness: .35 }), weissGlanz: S({ color: '#f3f2ee', roughness: .25 }),
       beige: S({ map: fleck('#b9a78c', '#94836a', '#d6c8b0', 6000, 14), roughness: 1 }, 90), braun: S({ map: fleck('#6b4f38', '#46321f', '#8a6b4f', 6000, 15), roughness: 1 }, 90), rotStoff: S({ map: fleck('#a83a26', '#7c2415', '#c55a42', 6000, 16), roughness: 1 }, 90),
       fell: S({ map: fleck('#e6ddce', '#c5b8a2', '#fbf7ef', 9000, 17), roughness: 1 }, 60), jute: S({ map: fleck('#b0926a', '#83683f', '#cfb58d', 9000, 18), roughness: 1 }, 50), moos: S({ map: fleck('#6d6f4b', '#4d5033', '#8b8d67', 8000, 19), roughness: 1 }, 60),
       leder: S({ color: '#7a4a2a', roughness: .55 }), ton: S({ color: '#cdc0ac', roughness: .9 }), flasche: S({ color: '#1f3327', roughness: .25 }), led: S({ color: '#fff1cf', emissive: '#ffd98a', emissiveIntensity: 1 }), braunHolz: S({ map: wood(TON.dunkel, 3, 61) }),
@@ -212,7 +212,7 @@ window.Moebel = (() => {
     },
     // Einbau über der Heizung: ab 58 cm Tiefe bleibt hinten 25 cm frei
     'Garderobenwand'(g, w, d, h) {
-      const A = M.anthrazit, hohl = d >= 58 ? 25 : 1, s = Math.min(55, Math.max(28, w * .25)), m = w - 2 * s, t = d - hohl, zb = -d / 2 + hohl, vz = d / 2;
+      const A = M.anthrazitD, hohl = d >= 58 ? 25 : 1, s = Math.min(55, Math.max(28, w * .25)), m = w - 2 * s, t = d - hohl, zb = -d / 2 + hohl, vz = d / 2;
       const rahmen = (x, y, b, hh) => { box(g, b - 1, hh - 1, 2, A, x, y + .5, vz - 1); for (const q of [-1, 1]) box(g, 6, hh - 1, 1.2, A, x + q * (b / 2 - 3.5), y + .5, vz + .4); for (const yy of [y + .5, y + hh - 6.5]) box(g, b - 13, 6, 1.2, A, x, yy, vz + .4); };
       box(g, w, 9, d - 5, M.schwarz, 0, 0, -2.5);
       for (const q of [-1, 1]) { const x = q * (w - s) / 2; box(g, s, h - 17, d - 3, A, x, 9, -1.5); rahmen(x, 9, s, 128); rahmen(x, 137, s, h - 145); box(g, 1.6, 34, 2, M.schwarz, x - q * (s / 2 - 5), 72, vz + 1.6); }
@@ -285,10 +285,10 @@ window.Moebel = (() => {
   };
   // ---- Design: Materialien eines einzelnen Möbels austauschen. e.mat = {holz:'h:eiche', stoff:'c:#445533', platte:'s:marmor'}
   const extra = {}, hell = (hex, f) => { const c = new THREE.Color(hex); f > 0 ? c.lerp(new THREE.Color('#ffffff'), f) : c.lerp(new THREE.Color('#000000'), -f); return '#' + c.getHexString(); };
-  const neuMat = (o, scale) => { const m = new THREE.MeshStandardMaterial({ roughness: .8, ...o }); m.userData.s = scale || 200; return m; };
+  const neuMat = (o, scale) => { const m = new THREE.MeshStandardMaterial({ roughness: .8, ...o }); if (typeof o.color === 'string') m.color.convertSRGBToLinear(); m.userData.s = scale || 200; return m; };
   function stoffArt(wert, key) {
     const id = key + wert; if (extra[id]) return extra[id]; const [art, v] = [wert[0], wert.slice(2)]; let m;
-    if (art === 'h') { const p = key === 'latte' ? [5, 37, 1] : key === 'front' || key === 'schwarz' || key === 'anthrazit' ? [4, 23] : [3, 11]; m = neuMat({ map: wood(TON[v] || TON.altholz, ...p) }); }
+    if (art === 'h') { const p = key === 'latte' ? [5, 37, 1] : key === 'front' || key === 'schwarz' || /^anthrazit/.test(key) ? [4, 23] : [3, 11]; m = neuMat({ map: wood(TON[v] || TON.altholz, ...p) }); }
     else if (art === 's') m = v === 'beton' ? M.platte : v === 'marmor' ? neuMat({ map: marmor(), roughness: .3 }, 260) : M.stein0;
     else if (/^(stoff|stoffD|beige|rotStoff|gruen|moos|leinen|fell|braun)$/.test(key)) m = neuMat({ map: fleck(v, hell(v, -.25), hell(v, .22), 6000, 41), roughness: 1 }, 90);
     else if (/^(teppich|jute|natur)$/.test(key)) m = neuMat({ map: fleck(v, hell(v, -.3), hell(v, .25), 9000, 43), roughness: 1 }, 60);
@@ -312,7 +312,7 @@ window.Moebel = (() => {
   function felder(e) {
     const k = e.k || e.n, t = teile(e), L = [], da = (...n) => n.filter(x => t.has(x)), add = (id, name, keys, opt) => { if (keys.length) L.push({ id, name, keys, opt }); };
     const kueche = /^(Küchenzeile|Arbeitsfläche|Halbinsel|Oberschrank schwarz|Kühlschrank|Nische)/.test(k), hp = /Holzplatte/.test(k);
-    add('front', 'Fronten', k === 'Garderobenwand' ? da('anthrazit') : kueche ? da('schwarz', 'anthrazit', ...(k === 'Kühlschrank' ? ['stein'] : [])) : da('front'), [...HOLZ, ...LACK]);
+    add('front', 'Fronten', k === 'Garderobenwand' ? da('anthrazitD') : kueche ? da('schwarz', 'anthrazit', ...(k === 'Kühlschrank' ? ['stein'] : [])) : da('front'), [...HOLZ, ...LACK]);
     if (kueche && !/^(Oberschrank|Kühlschrank)/.test(k)) add('platte', 'Arbeitsplatte', hp ? da('holz') : da('stein'), [...STEIN, ...HOLZ]);
     else if (!/^Pflanze|^Grünpflanze/.test(k)) add('holz', 'Holz', da('holz', 'latte', 'braunHolz'), [...HOLZ, ...LACK]);
     if (/teppich$/i.test(k)) add('stoff', 'Farbe', da('teppich', 'fell', 'jute', 'natur', 'leinen'), STOFF);
@@ -352,5 +352,8 @@ window.Moebel = (() => {
     V.ca.position.set(c.x + di * .42, c.y + di * .3, c.z + di * .86); V.ca.lookAt(c); V.l.position.set(c.x + r * 1.6, c.y + r * 3, c.z + r * 2.4); V.l.target.position.copy(c); Object.assign(V.l.shadow.camera, { left: -r * 1.6, right: r * 1.6, top: r * 1.6, bottom: -r * 1.6, near: 1, far: r * 9 }); V.l.shadow.camera.updateProjectionMatrix();
     V.re.render(V.sc, V.ca); const u = V.re.domElement.toDataURL('image/jpeg', .82); V.sc.remove(g); g.traverse(o => o.geometry && o.geometry.dispose()); return bilder[id] = u;
   }
-  return { bau, box, mats, setHolz, add, bild, felder };
+  // Wandfarbe: Farbton, Holzverkleidung oder Stein
+  const WAND = [['Weiss', 'c:#f1efea', '#f1efea'], ['Creme', 'c:#e6dcc8', '#e6dcc8'], ['Greige', 'c:#c8bcab', '#c8bcab'], ['Hellgrau', 'c:#b9babb', '#b9babb'], ['Salbei', 'c:#9aa58f', '#9aa58f'], ['Olivgrün', 'c:#6d725c', '#6d725c'], ['Waldgrün', 'c:#414a35', '#414a35'], ['Rauchblau', 'c:#7f919f', '#7f919f'], ['Nachtblau', 'c:#29384a', '#29384a'], ['Terrakotta', 'c:#b4694a', '#b4694a'], ['Ocker', 'c:#c39a55', '#c39a55'], ['Anthrazit', 'c:#3a3d40', '#3a3d40'], ...HOLZ, ...STEIN.slice(1)];
+  function wandMat(v) { mats(); if (!/^(c:#[0-9a-f]{6}|h:[a-z]+|s:[a-z]+)$/.test(v)) return null; if (v[0] !== 'c') { M.stein0 = M.stein0 || M.stein; return stoffArt(v, 'holz'); } const k = 'wand' + v; return extra[k] = extra[k] || neuMat({ color: v.slice(2), roughness: .95 }); }
+  return { bau, box, mats, setHolz, add, bild, felder, WAND, wandMat };
 })();
