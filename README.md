@@ -7,4 +7,4 @@ Wände, Türen und Möbel planen, in 3D ansehen und durchlaufen. Läuft auf Tabl
 - `lib/`: three.js r128 und supabase-js
 - `sw.js`, `manifest.webmanifest`: Installation auf dem Home-Bildschirm und Offline-Betrieb
 
-Entwurf und Varianten liegen in Supabase (Tabelle `plaene`), nur für freigeschaltete Konten lesbar. Der Schlüssel im Code ist der öffentliche Publishable Key.
+Entwürfe (je Person) und Varianten (für alle) liegen in Supabase in `plaene`, frühere Stände in `verlauf`, nur für freigeschaltete Konten lesbar. Der Schlüssel im Code ist der öffentliche Publishable Key.
