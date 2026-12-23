@@ -557,7 +557,7 @@ const free=(x,y,r=20)=>{if(x<r||y<r||x>AX-r||y>AY-r)return false;if(x<205&&y<196
  if(AUS.some(near))return false;for(const w of walls())if(near(w)){const v=w.h>w.w,d=ds.find(d=>inside(d,w)&&(v?y>d.y+r-4&&y<d.y+d.h-r+4:x>d.x+r-4&&x<d.x+d.w-r+4));if(!d)return false}
  return!els.some(e=>e.t==='i'&&!(e.v&&!/Kochfeld|Spüle/.test(kind(e)))&&rects(e).some(near))};
 // Vorplatz der Garage und Durchgang durchs eigene Tor
-const vorG=(x,y)=>x>20&&x<1280&&y>1770&&y<2400||x>85&&x<289&&y>1640&&y<=1770;
+const vorG=(x,y)=>x>20&&x<1280&&y>1770&&y<2400||x>85&&x<289&&y>1600&&y<=1770;
 function step(dx,dy){const stuck=!free(pl.x,pl.y);const inH=(x,y)=>x>40&&y>40&&x<AX-40&&y<AY-40;for(const[a,b]of[[dx,dy],[dx,0],[0,dy]])if((a||b)&&(free(pl.x+a,pl.y+b)||(stuck&&(inH(pl.x+a,pl.y+b)||stock==='ug'&&vorG(pl.x+a,pl.y+b))))){pl.x+=a;pl.y+=b;return true}return false}
 // ---- Gehen: Tasten, Joystick, Antippen, geführte Tour
 const keys=new Set(),KM={ArrowUp:'f',ArrowDown:'b',ArrowLeft:'l',ArrowRight:'r',w:'f',s:'b',a:'sl',d:'sr'},ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -601,7 +601,9 @@ function liftfahrt(dt){const z=tour.da,L=()=>els.find(d=>d.lf);pl.a+=winkel(pl.a
  if(z>5.8&&stock==='ug'){etage('eg',1);auto.clear();nahT.clear();pl.x=140;pl.y=116;redraw()}
  if(z>6.5&&tour.zu&&stock==='eg'){tour.zu=0;tour.ruck=0;tour.text='';const d=L();if(d){auto.add(d.id);dreht()}}
  if(z>8){tour.lift=0;naechster()}}
-function naechster(){tour.i++;while(tour.i<TOURW.length){const[st,n]=TOURW[tour.i];if(st!==stock){tour.i++;continue}const z=GO.find(g=>g[0]===n);let r;if(stock==='ug'&&pl.y>1690){const o=[pl.x,pl.y];pl.x=285;pl.y=1668;r=route(z[1],z[2]);[pl.x,pl.y]=o;if(r)r=[[pl.x,1900],[285,1790],[285,1690],...r]}else r=route(z[1],z[2]);if(!r&&n==='Lift'){pl.x=140;pl.y=116;r=[]}if(r){tour.ziel=z;tour.da=0;tour.lift=n==='Lift';weg=r.length?r:null;return}tour.i++}stopp();raumName()}
+// Weg für die Tour. Ist er zugestellt, geht sie trotzdem weiter und achtet nur auf die Wände
+const wegT=z=>{let r=route(z[1],z[2]);if(!r){const a=els;els=a.filter(e=>e.t!=='i');netz=null;try{r=route(z[1],z[2])}finally{els=a;netz=null}}return r};
+function naechster(){tour.i++;while(tour.i<TOURW.length){const[st,n]=TOURW[tour.i];if(st!==stock){tour.i++;continue}const z=GO.find(g=>g[0]===n);let r;if(stock==='ug'&&pl.y>1690){const o=[pl.x,pl.y];pl.x=285;pl.y=1668;r=wegT(z);[pl.x,pl.y]=o;if(r)r=[[pl.x,1900],[285,1790],[285,1690],...r]}else r=wegT(z);if(!r&&n==='Lift'){pl.x=140;pl.y=116;r=[]}if(r){tour.ziel=z;tour.da=0;tour.lift=n==='Lift';weg=r.length?r:null;return}tour.i++}stopp();raumName()}
 $('tour').onclick=()=>{if(tour||weg){stopp();return}if(stock!=='ug')etage('ug',1);auto.clear();nahT.clear();netz=null;const[,x,y,a]=GO[0];pl.x=x;pl.y=y;pl.a=a;pl.p=.1;redraw();raumName();tour={i:-1,ziel:GO[0],da:2.6};$('tour').textContent='■ Tour beenden';start3()};
 $('jump').onchange=()=>{const i=$('jump').value;if(i==='')return;stopp();const[n,x,y,a]=GO[i];if(n==='Vor der Garage'){pl.x=x;pl.y=y}else spot(x,y);pl.a=a;pl.p=/^Bad/.test(n)?-.3:-.13;raumName();T?.rend();$('jump').value='';$('jump').blur()};
 const gross=x=>{$('paper').classList.toggle('gross',x);document.documentElement.style.overflow=x?'hidden':'';$('gr').textContent=x?'Design ändern':'Vollbild';$('raus').hidden=!x;requestAnimationFrame(()=>T?.fit())};
