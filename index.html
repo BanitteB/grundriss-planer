@@ -56,7 +56,7 @@ select{height:44px;width:100%;border:1px solid var(--line);border-radius:4px;bac
 footer{padding-block:18px 32px;border-top:1px solid var(--line);margin-top:20px;font-size:14px;color:var(--mute);max-width:100%}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 24px}}
 </style></head><body>
-<header><h1>Grundriss-Planer</h1><p class="mute">Möbel einplanen, grüne Wände anpassen, durchs Haus laufen. Schraffierte Wände tragen und bleiben.</p><div class="acc"><span id="sync" class="mute" role="status"></span><button id="konto">Anmelden</button></div></header>
+<header><h1>Grundriss-Planer</h1><p class="mute">Möbel einplanen, grüne Wände anpassen, durchs Haus laufen. Graugrün sind die Badwände, dort laufen Leitungen. Schraffierte Wände tragen und bleiben.</p><div class="acc"><span id="sync" class="mute" role="status"></span><button id="konto">Anmelden</button></div></header>
 <div class="bar"><button id="m2" aria-pressed="true">2D-Plan</button><button id="m3" aria-pressed="false">3D von oben</button><button id="mw" class="geh" aria-pressed="false">Durch die Wohnung laufen</button><i></i><div class="seg" role="group" aria-label="Was bearbeiten"><button data-e="all" aria-pressed="true">Alles</button><button data-e="w" aria-pressed="false">Wände und Türen</button><button data-e="i" aria-pressed="false">Möbel</button></div><i></i><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><i></i><button id="snap" aria-pressed="true">Einrasten</button><button id="katb" class="main">Möbel-Katalog</button><button id="png" hidden>Als Bild speichern</button></div>
 <main><div class="stage"><div id="paper"><svg id="plan" tabindex="0" role="application" aria-label="Grundriss, Elemente antippen und ziehen" xmlns="http://www.w3.org/2000/svg"></svg><div id="three" hidden></div><div id="load" hidden>3D-Ansicht wird geladen …</div><div id="walk" hidden><select id="jump" aria-label="In einen Raum springen"><option value="">Raum wählen</option></select><svg id="mini" viewBox="-10 -10 1320 920" role="img" aria-label="Übersicht mit deinem Standort, antippen zum Springen"></svg><div id="raum" aria-live="polite"></div><div class="wb"><button id="tour">▶ Tour</button><button id="gr">Möbel bearbeiten</button><button id="raus" aria-label="Rundgang schliessen">✕</button></div><div id="joy" role="img" aria-label="Joystick: ziehen zum Gehen"><i id="knopf"></i></div></div>
 </div><div class="under"><div><p id="msg" role="status"></p><button id="fit" class="main" hidden style="margin-top:8px"></button></div><div class="zoom" id="zoom"><button id="zi" aria-label="Vergrössern">+</button><button id="zo" aria-label="Verkleinern">−</button><button id="zf" aria-label="Ganzer Plan">⤢</button></div></div></div>
@@ -84,32 +84,37 @@ const WIN=[[266.5,0,80,36,140,60],[478.7,0,80,36,140,60],[644.6,0,80,36,140,60],
 const SEED=[['Chambre 1',180,650],['Küche und Séjour',560,640],['Chambre 3',1120,640],['Chambre 2',1020,200],['Entrée',200,330],['Hall',290,120],['Bad links',440,160],['Bad rechts',770,150],['',596,120],['',120,120],['',414,225]];
 let uid=1;const W=(x,y,w,h,b)=>({id:'e'+uid++,t:'w',x,y,w,h,b:b?1:0}),I=(n,x,y,w,h,z,o)=>({id:'e'+uid++,t:'i',n,x,y,w,h,z,...o}),D=(x,y,w,h,e,s,o)=>({id:'e'+uid++,t:'d',x,y,w,h,e,s,m:'t',...o});
 const BASE=[
-W(373.5,234.5,452.3,10,1),W(576.1,36,10,198.5,1),W(606.1,36,10,198.5,1),W(404.9,208,26,8,1),W(422.9,216,8,18.5,1),W(825.8,36,10,208.5,1),
+W(373.5,234.5,452.3,10,1),W(576.1,36,10,198.5,1),W(606.1,36,10,198.5,1),W(404.9,208,26,8,1),W(422.9,216,8,18.5,1),{...W(825.8,36,10,208.5),bw:1},
 W(825.8,244.5,10,96.5),W(814.2,457.2,69.8,10),W(974,356,10,508),W(36,442.2,185,10),W(221,382.2,10,70),W(231,382.2,105,10),
-D(0,284,36,90,0,1,{p:1,n:'Eingangstür'}),D(238.7,196,80,20,0,1,{p:1}),D(358.5,50,15,80,0,1,{p:1}),D(825.8,95.3,10,80,0,0,{p:1}),D(882,341,80,15,0,0,{p:1}),D(974,370.2,10,80,0,1),D(336,568.4,15,130,0,1,{g:1,m:'s',n:'Schiebetür'}),
+D(0,284,36,90,0,1,{p:1,n:'Eingangstür'}),D(238.7,196,80,20,0,1,{p:1}),D(358.5,50,15,80,0,1,{p:1}),D(825.8,95.3,10,80,0,0,{n:'Badtür'}),D(882,341,80,15,0,0,{p:1}),D(974,370.2,10,80,0,1),D(336,568.4,15,130,0,1,{g:1,m:'s',n:'Schiebetür'}),
 I('Hochschrank',439.2,244.5,60,60,210),I('Hochschrank',499.2,244.5,60,60,210),I('Arbeitsfläche',559.2,244.5,240,60,90),I('Arbeitsfläche',739.2,304.5,60,102.7,90),I('Halbinsel',569.2,407.2,230,60,90,{r:1}),I('Nische',799.2,244.5,26.6,96.5,90),I('Spüle',591.6,247.2,80,55,93,{v:1}),I('Kochfeld',743.7,324.6,50.2,57.2,92,{v:1}),
 I('Schrank',36,382.2,185,60,210),I('Schrank',231,392.2,105,60,210),I('Schrank',1204.1,36,59.9,133,210),I('Schrank',1104,356,160,59.8,210),I('Schrank',814.2,356,59.8,101.2,210),I('Hängecheminée',909.3,799.8,60,60,240,{c:1,q:1,a:45}),
 I('Heizung',36,216,104,23.9,100,{f:1}),I('Dusche',496.1,134.5,80,100,5,{b:1}),I('Dusche',616.1,154.5,100,80,5,{b:1}),I('Waschtisch',437.1,194.5,50,40,85,{b:1}),I('Waschtisch',747.1,36,60,45,85,{b:1}),I('WC',522,63,54.1,36,42,{b:1,q:1}),I('WC',616.1,63,53.9,36,42,{b:1,q:3}),I('Installation',373.9,208,31,26.5,200,{b:1})];
 const chairs=(x,y,n,g)=>Array.from({length:n},(_,i)=>I('Stuhl',x+i*g,y,45,45,80));
 const find=(a,n)=>a.find(e=>e.n===n);
+// Umbau Bad rechts und Chambre 2: Nische weg, Bad 15 cm schmaler, Badtür ganz an die Aussenwand, Schrank 200 cm hinter der Zimmertür
+function umbau(a){for(const e of a){if(e.t==='w'&&e.w<11&&e.y<40&&e.x>780&&e.x<840)Object.assign(e,{x:810.8,bw:1});if(e.t==='w'&&e.h<11&&e.w>400)e.w=447.3;if(e.t==='w'&&e.w<11&&Math.abs(e.y-244.5)<1&&e.x>780&&e.x<840)e.x=799.2;
+  if(e.t==='d'&&e.w<11&&e.x>780&&e.x<840&&e.y<235){delete e.p;Object.assign(e,{x:810.8,y:46,h:80,e:0,s:0,n:'Badtür'})}
+  if(e.t==='i'&&/^Waschtisch/.test(kind(e))&&e.x>616&&e.x<830&&e.y<235)Object.assign(e,{w:60,h:45,x:722.1,y:189.5,q:2})}
+ const sch=a.filter(e=>e.t==='i'&&/schrank/i.test(kind(e))&&e.x+e.w/2>812&&e.x+e.w/2<1264&&e.y+e.h/2<341);a=a.filter(e=>e.n!=='Nische'&&!sch.slice(1).includes(e));const g={x:820.8,y:141,w:60,h:200,z:210,q:3};if(sch[0])Object.assign(sch[0],g);else a.push({...I('Schrank',0,0,60,200,210),...g,id:nid()});return a}
 const APO=()=>I('Apothekerschrank',409.2,244.5,30,60,210,{q:0,auf:0});
 // Chambre 1: Gäste- und TV-Zimmer
 const CH1=()=>[I('TV-Wand Holzlamellen',36,452.2,195,42,240,{q:0}),I('Schlafsofa',46,700,205,95,85,{q:2,auf:0}),I('Fellteppich',66,520,165,150,3,{v:1}),I('Nachttisch Baumstamm',262,742,40,40,45,{c:1}),I('Grünpflanze',286,812,46,46,110,{c:1})];
 const inCH1=e=>e.t==='i'&&!e.f&&e.x+e.w/2>36&&e.x+e.w/2<336&&e.y+e.h/2>452.2&&e.y+e.h/2<864;
-const chalet=()=>{const a=[...cp(BASE),APO()],hs=a.filter(e=>e.n==='Hochschrank');Object.assign(hs[1],{n:'Backofenschrank'});for(const e of a)if(e.n==='WC')Object.assign(e,{n:'WC Ei anthrazit'});a.push(
+const chalet=()=>{const a=umbau([...cp(BASE),APO()]),hs=a.filter(e=>e.n==='Hochschrank');Object.assign(hs[1],{n:'Backofenschrank'});for(const e of a)if(e.n==='WC')Object.assign(e,{n:'WC Ei anthrazit'});a.push(
 I('Oberschrank',559.2,244.5,205,35,215,{v:1}),I('Oberschrank',764.2,244.5,35,162,215,{v:1,q:1}),I('Barhocker',590,471,42,42,92,{q:2}),I('Barhocker',645,471,42,42,92,{q:2}),
 I('Ecksofa',690,572,165,245,80,{q:3}),I('Teppich',765,590,165,190,2,{v:1}),I('Couchtisch rund',796,600,75,75,38,{c:1}),I('TV-Möbel',934,600,40,180,45,{q:1}),I('Pflanze',610,806,45,45,150,{c:1}),I('Stehlampe',693,822,38,38,165,{c:1}),
 I('Esstisch',440,640,190,90,75),...chairs(457,593,3,56),...chairs(457,732,3,56).map(c=>({...c,q:2})),I('Pendelleuchte',470,670,130,30,190,{v:1}),
 ...CH1(),
-I('Holzverkleidung',897,36,305,3,240,{v:1}),I('Bett Bergpanorama',932,39,160,210,55),I('Nachttisch',890,39,40,40,45,{c:1}),I('Nachttisch',1094,39,40,40,45,{c:1}),I('Pult',1095,281,130,60,75,{q:2}),I('Bürostuhl',1136,226,52,52,95),
+I('Holzverkleidung',897,36,305,3,240,{v:1}),I('Bett Bergpanorama',932,39,160,210,55,{q:0}),I('Nachttisch',890,39,40,40,45,{c:1}),I('Nachttisch',1094,39,40,40,45,{c:1}),I('Pult',1095,281,130,60,75,{q:2}),I('Bürostuhl',1136,226,52,52,95),
 I('Etagenbett',984,560,100,210,165,{q:3}),I('Pult',1199,480,65,140,75,{q:1}),I('Bürostuhl',1143,524,52,52,95,{q:3}),I('Teppich',1096,600,90,140,2,{v:1}),I('Regal',984,775,30,80,200,{q:3}),I('Sessel',1172,772,85,85,80,{q:1}),
 I('Garderobe',143,216,90,32,195));return a};
 const PRE=[
 ['Chalet möbliert','Komplett eingerichtet, viel Holz. Gut für den Rundgang',chalet],
 ['Architektenplan','So wie im PDF',()=>cp(BASE)],
-['Halbinsel als Esstisch','90 cm tief mit 4 Sitzplätzen, dazu Sofa',()=>{const a=[...cp(BASE),APO()];find(a,'Halbinsel').h=90;a.push(...chairs(580,499,4,54).map(c=>({...c,q:2})),I('Sofa',700,600,95,220,80,{q:3}),I('Couchtisch',830,660,60,100,40));return a}],
-['Offene Küche mit Tisch','Halbinsel weg, freistehender Esstisch',()=>{const a=[...cp(BASE),APO()].filter(e=>e.n!=='Halbinsel');a.push(I('Esstisch',560,560,180,90,75),...chairs(575,513,3,55),...chairs(575,652,3,55).map(c=>({...c,q:2})),I('Sofa',860,600,95,190,80,{q:1}));return a}],
-['Offener Durchgang','Schrank und kurze grüne Wand neben der Küche weg',()=>[...cp(BASE),APO()].filter(e=>!(e.x>814&&e.x<815))]];
+['Halbinsel als Esstisch','90 cm tief mit 4 Sitzplätzen, dazu Sofa',()=>{const a=umbau([...cp(BASE),APO()]);find(a,'Halbinsel').h=90;a.push(...chairs(580,499,4,54).map(c=>({...c,q:2})),I('Sofa',700,600,95,220,80,{q:3}),I('Couchtisch',830,660,60,100,40));return a}],
+['Offene Küche mit Tisch','Halbinsel weg, freistehender Esstisch',()=>{const a=umbau([...cp(BASE),APO()]).filter(e=>e.n!=='Halbinsel');a.push(I('Esstisch',560,560,180,90,75),...chairs(575,513,3,55),...chairs(575,652,3,55).map(c=>({...c,q:2})),I('Sofa',860,600,95,190,80,{q:1}));return a}],
+['Offener Durchgang','Schrank und kurze grüne Wand neben der Küche weg',()=>umbau([...cp(BASE),APO()]).filter(e=>!(e.x>814&&e.x<815&&e.y>350))]];
 // Katalog: Name, Breite, Tiefe, Höhe, Optionen
 const RD={c:1},VV={v:1};
 const CAT=[['Wohnen',[['Lounge-Ecksofa',270,170,78],['Lounge-Sofa',230,100,78],['Schlafsofa',205,95,85,{auf:0}],['Ecksofa',260,165,80],['Sofa',220,95,80],['Fellsessel',78,80,85],['Sessel',85,85,80],['Sessel rot',85,85,80],['Pouf',60,60,38,RD],['Baumstammhocker',38,38,42,RD],['Couchtisch schwarz',85,85,36,RD],['Couchtisch rund',75,75,38,RD],['Couchtisch',100,60,40],['Sideboard',180,45,78],['TV-Möbel',180,40,45],['Regal',80,30,200],['Fellteppich',200,150,3,VV],['Juteteppich',220,160,2,VV],['Naturteppich',240,170,2,VV],['Streifenteppich',230,170,2,VV],['Teppich',200,140,2,VV],['Stehlampe',38,38,165,RD],['Pflanze im Korb',50,50,110,RD],['Grünpflanze',50,50,120,RD],['Pflanze',45,45,150,RD]]],
@@ -133,19 +138,21 @@ const LOOKS=[
 ['Rote Akzente','Rotes Ei-WC und roter Sessel',{WC:'WC Ei rot','WC Ei anthrazit':'WC Ei rot','WC Ei weiss':'WC Ei rot',Sessel:'Sessel rot',Fellsessel:'Sessel rot'},['WC Ei rot','Sessel rot']]];
 const inCH2=e=>e.t==='i'&&e.x+e.w/2>836&&e.x+e.w/2<1264&&e.y+e.h/2>36&&e.y+e.h/2<341;
 const CH2=()=>[I('Schlafzimmerwand Waldgrün',890,36,264,8,240,{v:1,q:0}),I('Bett Waldgrün',942,45,160,212,55,{q:0}),I('Nachttisch Schubladen',894,45,46,42,52,{q:0}),I('Nachttisch Schubladen',1104,45,46,42,52,{q:0}),I('Naturteppich',906,130,232,165,2,{v:1})];
-const RAUM=[['Chambre 2: Waldgrün','Lamellenwand mit Waldbild, Wandleuchten und grünem Bett',()=>{els=els.filter(e=>!(inCH2(e)&&/^(Bett|Nachttisch|Holzverkleidung|Bergpanorama|Schlafzimmerwand|Lamellenwand|Wandleuchte|Waldbild)|teppich$/i.test(kind(e))));els.push(...CH2().map(e=>({...e,id:nid()})))},['Schlafzimmerwand Waldgrün','Bett Waldgrün']],
+const RAUM=[['Umbau: Bad schmaler, 200er Schrank','Nische weg, Badtür verschoben, Schrank hinter der Zimmertür',()=>{els=umbau(els)},['Schrank'],[{n:'Schrank',w:200,h:60,z:210}]],['Chambre 2: Waldgrün','Lamellenwand mit Waldbild, Wandleuchten und grünem Bett',()=>{els=els.filter(e=>!(inCH2(e)&&/^(Bett|Nachttisch|Holzverkleidung|Bergpanorama|Schlafzimmerwand|Lamellenwand|Wandleuchte|Waldbild)|teppich$/i.test(kind(e))));els.push(...CH2().map(e=>({...e,id:nid()})))},['Schlafzimmerwand Waldgrün','Bett Waldgrün']],
 ['Chambre 1: Gäste und TV','TV-Wand mit Holzlamellen und Schlafsofa',()=>{els=els.filter(e=>!inCH1(e));els.push(...CH1().map(e=>({...e,id:nid()})))},['TV-Wand Holzlamellen','Schlafsofa']]];
 let edit='all',els=chalet(),sel=null,past=[],fut=[],snap=true,view={x:-50,y:-55,w:1400,h:1010},is3=false,isW=false,pl={x:420,y:330,a:2.2,p:-.13},drag=null,note='';
 const allow=e=>edit==='all'||(e.t==='i')===(edit==='i');
-const inst=e=>e.n==='Installation',locked=e=>!!(e.f||inst(e)||(e.b&&e.t==='w'));
+const inst=e=>e.n==='Installation',locked=e=>!!(e.f||inst(e));
 const walls=()=>[...FIX,LIFT,...els.filter(e=>e.t==='w')];
-const kind=e=>e.k||e.n,flat=e=>/teppich$/i.test(kind(e));
+function kind(e){return e.k||e.n}
+const flat=e=>/teppich$/i.test(kind(e));
 // L-Form: zwei Rechtecke, sonst eines
 function rects(e){if(!/ecksofa$/i.test(kind(e)))return[e];const q=e.q||0,w=q%2?e.h:e.w,d=q%2?e.w:e.h,t=Math.min(95,d),R=[[-w/2,-d/2,w,t],[-w/2,-d/2+t,t,d-t]],cx=e.x+e.w/2,cy=e.y+e.h/2;return R.map(([x,y,a,b])=>{for(let i=0;i<q;i++)[x,y,a,b]=[-y-b,x,b,a];return{x:cx+x,y:cy+y,w:a,h:b}})}
 const over=(a,b,t=1)=>rects(a).some(p=>rects(b).some(r=>hit(p,r,t)));
-const neu=a=>{for(const e of a){if(e.n==='Rund Ø 60')Object.assign(e,{n:'Hängecheminée',z:240,q:1,a:45});if(e.t==='d'&&e.b)e.p=1;if(e.b&&e.n==='WC'&&e.w>50)e.q=e.x<600?1:3;if(e.t==='d'&&e.p&&Math.abs(e.x-336)<1&&e.h>e.w){delete e.p;e.g=1;e.n='Schiebetür'}}return a};
+const bett=e=>/^Bett/.test(kind(e))&&Math.abs(e.w-e.h)>3;
+const neu=a=>{for(const e of a){if(e.t==='w'&&e.b&&e.w<11&&e.h>200&&e.x>780)e.bw=1;if(bett(e)&&e.q!=null&&(e.q%2?e.h>e.w:e.w>e.h))delete e.q;if(e.n==='Rund Ø 60')Object.assign(e,{n:'Hängecheminée',z:240,q:1,a:45});if(e.t==='d'&&e.w<11&&e.x>780&&e.x<840&&e.y<235){delete e.p;delete e.b;e.n='Badtür'}else if(e.t==='d'&&e.b)e.p=1;if(e.b&&e.n==='WC'&&e.w>50)e.q=e.x<600?1:3;if(e.t==='d'&&e.p&&Math.abs(e.x-336)<1&&e.h>e.w){delete e.p;e.g=1;e.n='Schiebetür'}}return a};
 // Rückseite an die nächste Wand, falls keine Richtung gespeichert ist
-function dir(e){if(e.q!=null||e.t!=='i')return;const cx=e.x+e.w/2,cy=e.y+e.h/2,ws=[...FIX,LIFT,...els.filter(o=>o.t==='w')],g=[1e4,1e4,1e4,1e4];for(const o of ws){if(cx>o.x&&cx<o.x+o.w){if(o.y+o.h<=e.y+2)g[0]=Math.min(g[0],e.y-o.y-o.h);if(o.y>=e.y+e.h-2)g[2]=Math.min(g[2],o.y-e.y-e.h)}if(cy>o.y&&cy<o.y+o.h){if(o.x>=e.x+e.w-2)g[1]=Math.min(g[1],o.x-e.x-e.w);if(o.x+o.w<=e.x+2)g[3]=Math.min(g[3],e.x-o.x-o.w)}}const c=Math.abs(e.w-e.h)<3?[0,1,2,3]:e.w>e.h?[0,2]:[1,3];e.q=c.reduce((a,b)=>g[b]<g[a]?b:a)}
+function dir(e){if(e.q!=null||e.t!=='i')return;const cx=e.x+e.w/2,cy=e.y+e.h/2,ws=[...FIX,LIFT,...els.filter(o=>o.t==='w')],g=[1e4,1e4,1e4,1e4];for(const o of ws){if(cx>o.x&&cx<o.x+o.w){if(o.y+o.h<=e.y+2)g[0]=Math.min(g[0],e.y-o.y-o.h);if(o.y>=e.y+e.h-2)g[2]=Math.min(g[2],o.y-e.y-e.h)}if(cy>o.y&&cy<o.y+o.h){if(o.x>=e.x+e.w-2)g[1]=Math.min(g[1],o.x-e.x-e.w);if(o.x+o.w<=e.x+2)g[3]=Math.min(g[3],e.x-o.x-o.w)}}const c=Math.abs(e.w-e.h)<3?[0,1,2,3]:(e.w>e.h)!==bett(e)?[0,2]:[1,3];e.q=c.reduce((a,b)=>g[b]<g[a]?b:a)}
 // Wand, in der eine Tür sitzt. g = Öffnung in der festen Wand von Chambre 1, frei verschiebbar
 const host=e=>e.g?FIX.find(w=>inside(e,w)||hit(e,w,-1)):els.find(w=>w.t==='w'&&inside(e,w));
 const cur=()=>els.find(e=>e.id===sel);
@@ -189,7 +196,7 @@ function draw(){els.forEach(dir);const s=$('plan');s.replaceChildren();s.setAttr
   if(e.q!=null&&!e.v&&!e.c&&!e.r){const q=e.q,i=3,L=q%2?e.h:e.w;E('line',{...(q===0?{x1:e.x+i,x2:e.x+e.w-i,y1:e.y+i,y2:e.y+i}:q===2?{x1:e.x+i,x2:e.x+e.w-i,y1:e.y+e.h-i,y2:e.y+e.h-i}:q===1?{y1:e.y+i,y2:e.y+e.h-i,x1:e.x+e.w-i,x2:e.x+e.w-i}:{y1:e.y+i,y2:e.y+e.h-i,x1:e.x+i,x2:e.x+i}),stroke:l?'#aaa':'#8b6d45','stroke-width':L>30?4:2},g)}
   if(hg);else if(kind(e)==='Kochfeld')for(const[p,q]of[[.28,.32],[.72,.32],[.28,.72],[.72,.72]])E('circle',{cx:e.x+e.w*p,cy:e.y+e.h*q,r:Math.min(e.w,e.h)*.15,fill:'none',stroke:'#555'},g);
   else{const L=Math.max(e.w,e.h),S=Math.min(e.w,e.h),fs=Math.min(14,S*.42,L/(e.n.length*.6));if(fs>6&&kind(e)!=='Apothekerschrank'&&(e.v||!els.some(o=>/^(Kochfeld|Spüle)$/.test(kind(o))&&hit(o,{x:e.x+e.w/2-(e.w>=e.h?L*.25:4),y:e.y+e.h/2-(e.w>=e.h?4:L*.25),w:e.w>=e.h?L*.5:8,h:e.w>=e.h?8:L*.5}))))txt(g,e.x+e.w/2,e.y+e.h/2,e.n,{'font-size':fs,fill:l?'#777':'#4d3a20',...(e.h>e.w*1.25?{transform:`rotate(-90 ${e.x+e.w/2} ${e.y+e.h/2})`}:{})})}}
- for(const e of els.filter(e=>e.t==='w')){const l=locked(e);E('rect',{x:e.x,y:e.y,width:e.w,height:e.h,fill:l?'#8f9692':'#3f9b5b','data-id':e.id,class:l?'':'mv'},gW)}
+ for(const e of els.filter(e=>e.t==='w')){const l=locked(e);E('rect',{x:e.x,y:e.y,width:e.w,height:e.h,fill:e.b||e.bw?'#7f9a88':'#3f9b5b','data-id':e.id,class:l?'':'mv'},gW)}
  for(const w of FIX)E('rect',{x:w.x,y:w.y,width:w.w,height:w.h,fill:'url(#ht)',stroke:'#111','stroke-width':1.5,'data-fix':1},gW);
  if(edit!=='i')for(const e of els.filter(e=>e.t==='w'&&!locked(e))){const v=e.h>e.w,q=edit==='w'?16:7;E('rect',{x:e.x-(v?q:0),y:e.y-(v?0:q),width:e.w+(v?2*q:0),height:e.h+(v?0:2*q),fill:'transparent','data-id':e.id,class:'mv '+(v?'ew':'ns')},gH);const cx=e.x+e.w/2,cy=e.y+e.h/2,g=E('g',{transform:`translate(${cx} ${cy})${v?'':' rotate(90)'}`,'pointer-events':'none'},gG);E('circle',{r:13,fill:'#fff',stroke:'#2c7a44','stroke-width':2.5},g);E('path',{d:'M-8 0H8M-8 0L-4 -4M-8 0L-4 4M8 0L4 -4M8 0L4 4',stroke:'#2c7a44','stroke-width':2.2,fill:'none','stroke-linecap':'round'},g)}
  E('rect',{x:LIFT.x,y:LIFT.y,width:10,height:160,fill:'#999'},gW);txt(gT,118,116,'Lift',{fill:'#777',"font-size":18});
@@ -204,10 +211,10 @@ function draw(){els.forEach(dir);const s=$('plan');s.replaceChildren();s.setAttr
   if(!e.p)for(const[k,{p:[a,b,c,d]}]of Object.entries(gaps(e))){if(Math.abs(c-a)+Math.abs(d-b)<2)continue;E('line',{x1:a,y1:b,x2:c,y2:d,stroke:R,'stroke-width':1.5*u,'pointer-events':'none'},s);const v=r5(Math.abs(c-a)+Math.abs(d-b)),x=(a+c)/2,y=(b+d)/2,w=(v.length*9+8)*u;const gg=E('g',{'data-g':k,class:'gp'},s);E('rect',{x:x-w/2-4*u,y:y-14*u,width:w+8*u,height:28*u,rx:4*u,fill:'#fff',stroke:R,'stroke-width':1.2*u},gg);txt(gg,x,y,v,{fill:R,'font-size':16*u,'font-weight':600})}
   if(!locked(e)&&!e.p&&e.t!=='d'){const hs=e.t==='w'?(e.w>e.h?[['l',e.x,e.y+e.h/2],['r',e.x+e.w,e.y+e.h/2]]:[['t',e.x+e.w/2,e.y],['b',e.x+e.w/2,e.y+e.h]]):[['r',e.x+e.w,e.y+e.h/2],['b',e.x+e.w/2,e.y+e.h],['l',e.x,e.y+e.h/2],['t',e.x+e.w/2,e.y]];for(const[k,x,y]of hs){const g=E('g',{'data-h':k,class:'hd'},s);E('circle',{cx:x,cy:y,r:20*u,fill:'transparent'},g);E('circle',{cx:x,cy:y,r:7*u,fill:'#fff',stroke:R,'stroke-width':3*u},g)}}}
  panel(bad)}
-function name(e){return e.t==='w'?'Leichte Wand':e.t==='d'?(e.n||'Tür'):e.n}
+function name(e){return e.t==='w'?(e.b||e.bw?'Badwand':'Leichte Wand'):e.t==='d'?(e.n||'Tür'):e.n}
 const fk=e=>e.t==='i'||e.w>=e.h?[['fw','w'],['fh','h']]:[['fw','h'],['fh','w']];
 function panel(bad){const e=cur(),l=e&&locked(e);$('sn').textContent=e?name(e):'Nichts ausgewählt';$('si').hidden=!e||l;$('sh').hidden=!!e&&!l&&!e.p;
- $('sh').textContent=!e?'Zieh eine grüne Wand, eine Tür oder ein Möbel mit dem Zeiger. Nach dem Antippen kannst du hier auch genaue Masse eingeben.':l?(e.f?'Dieses Element bleibt, wo es ist.':'Die Bäder behalten ihren Standort, darum ist diese Wand fest. WC, Dusche und Waschtisch kannst du verschieben und tauschen.'):'Diese Tür sitzt in einer festen Wand. Sie bleibt am Platz, Art und Anschlag kannst du ändern.';
+ $('sh').textContent=!e?'Zieh eine grüne Wand, eine Tür oder ein Möbel mit dem Zeiger. Nach dem Antippen kannst du hier auch genaue Masse eingeben.':l?(e.f?'Dieses Element bleibt, wo es ist.':'Dieses Element bleibt, wo es ist.'):'Diese Tür sitzt in einer festen Wand. Sie bleibt am Platz, Art und Anschlag kannst du ändern.';
  if(e&&!l){const d=e.t==='d';$('size').hidden=$('mv4').hidden=!!e.p;$('lname').hidden=$('lz').hidden=e.t!=='i';if(e.t==='i'){if(document.activeElement!==$('fn'))$('fn').value=e.n;if(document.activeElement!==$('fz'))$('fz').value=r5(e.z)}const wl=e.t==='w';$('lw').textContent=wl?'Länge (cm)':d?'Türbreite (cm)':'Breite (cm)';$('lh').textContent=wl?'Dicke (cm)':'Tiefe (cm)';$('lh').parentElement.hidden=d;for(const[i,k]of fk(e))if(document.activeElement!==$(i))$(i).value=r5(e[k]);const gp=e.p?{}:gaps(e);$('gaps').hidden=!Object.keys(gp).length;for(const k of'lrud'){$('g'+k+'l').hidden=!gp[k];if(gp[k]&&document.activeElement!==$('g'+k))$('g'+k).value=r5(gp[k].v)}$('rot').hidden=d;$('flip').hidden=!d||e.m!=='t';$('mode').hidden=!d;$('mode').textContent=e.m==='t'?'Schiebetür':e.m==='s'?'Offener Durchgang':'Drehtür';$('addd').hidden=e.t!=='w';$('auf').hidden=e.t!=='i'||!ZUG[kind(e)];$('auf').textContent=kind(e)==='Schlafsofa'?(e.auf?'Bett einklappen':'Bett ausklappen'):e.auf?'Auszug schliessen':'Auszug öffnen';$('dup').hidden=d;$('del').hidden=!!(e.p||e.g);$('ersetz').hidden=e.t!=='i'}
  $('undo').disabled=!past.length;$('redo').disabled=!fut.length;
  const fp=fitPair();$('fit').hidden=!fp;if(fp)$('fit').textContent=`Grüne Wand an «${fp[0].n}» anpassen`;const m=$('msg'),n=bad.size;m.className=n&&!note?'bad':'';m.textContent=note||(n?`Konflikt bei: ${[...new Set(els.filter(e=>bad.has(e.id)).map(name))].join(', ')}. Etwas überschneidet sich oder ein Durchgang ist verstellt.`:'Keine Konflikte: Alles hat Platz.');
@@ -228,7 +235,7 @@ const clampE=e=>{e.x=Math.max(36,Math.min(1264-e.w,e.x));e.y=Math.max(36,Math.mi
 function start(e){const c={id:e.id,o:cp(els),e:cp(e),doors:[],stick:new Set(),st:[]};if(e.t!=='w')return c;const v=e.h>e.w,a=v?'x':'y',l=v?'w':'h',b=v?'y':'x',m=v?'h':'w',rng=o=>o[b]+o[m]-1>e[b]&&e[b]+e[m]-1>o[b];
  c.doors=els.filter(d=>d.t==='d'&&inside(d,e)).map(d=>d.id);c.v=v;
  for(const o of els){if(o.t==='i'&&!locked(o)&&!flat(o)&&!hang(o)&&rng(o)&&(Math.abs(o[a]-e[a]-e[l])<6||Math.abs(o[a]+o[l]-e[a])<6))c.stick.add(o.id);
-  if(o.t==='w'&&o.id!==e.id&&!locked(o)&&(o.h>o.w)!==v&&hit(o,e,-1.5)){const n=q=>Math.abs(q-e[a])<2||Math.abs(q-e[a]-e[l])<2;if(n(o[a]))c.st.push([o.id,0]);else if(n(o[a]+o[l]))c.st.push([o.id,1])}}
+  if(o.t==='w'&&o.id!==e.id&&(o.w<400||e.bw)&&(o.h>o.w)!==v&&hit(o,e,-1.5)){const n=q=>Math.abs(q-e[a])<2||Math.abs(q-e[a]-e[l])<2;if(n(o[a]))c.st.push([o.id,0]);else if(n(o[a]+o[l]))c.st.push([o.id,1])}}
  // Sitzt die Wand an einem Ende fest, bewegt sie sich nur quer
  c.tied=[...FIX,LIFT,...els.filter(o=>o.t==='w'&&o.id!==e.id)].some(o=>hit(o,e,-1.5));return c}
 function moveTo(c,dx,dy,sn=snap){for(const z of c.o){const q=els.find(e=>e.id===z.id);if(q)Object.assign(q,z)}const e=els.find(e=>e.id===c.id),o=c.e;if(!e)return;if(c.tied){if(c.v)dy=0;else dx=0}
@@ -272,7 +279,7 @@ $('flip').onclick=()=>{const e=can();if(e)change(()=>{const n=(e.e+2*e.s+1)%4;e.
 $('auf').onclick=()=>{const e=can();if(e)change(()=>{e.auf=e.auf?0:1})};
 $('mode').onclick=()=>{const e=can();if(e)change(()=>{e.m=e.m==='t'?'s':e.m==='s'?'o':'t'})};
 $('addd').onclick=()=>{const w=can();if(!w)return;const v=w.h>w.w,L=80;if((v?w.h:w.w)<L){note='Diese Wand ist zu kurz für eine Tür von 80 cm.';draw();return}change(()=>{const d=v?D(w.x,w.y+(w.h-L)/2,w.w,L,0,1):D(w.x+(w.w-L)/2,w.y,L,w.h,0,1);d.id=nid();els.push(d);sel=d.id})};
-const nid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function nid(){return'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 $('dup').onclick=()=>{const e=can();if(e)change(()=>{const n={...cp(e),id:nid(),x:e.x+20,y:e.y+20};clampE(n);els.push(n);sel=n.id})};
 $('fn').onchange=()=>{const e=can(),v=$('fn').value.trim();if(e&&e.t==='i'&&v&&v!==e.n)change(()=>{e.k=kind(e);e.n=v})};
 $('fz').onchange=()=>{const e=can(),v=parseFloat($('fz').value);if(e&&e.t==='i'&&v>=1&&v<=240)change(()=>{e.z=v});else draw()};
@@ -344,8 +351,8 @@ async function open3(){$('three').hidden=false;$('load').hidden=!!T;$('load').te
  if(!is3)return;$('load').hidden=true;$('walk').hidden=!isW;T.ct.enabled=!isW;build3();T.fit()}catch(x){console.error(x);loading=null;$('load').hidden=false;$('walk').hidden=true;$('load').textContent='3D konnte hier nicht geladen werden. Der 2D-Plan funktioniert weiter.'}}
 function build3(){netz=null;if(!T)return;els.forEach(dir);if(T.g){T.sc.remove(T.g);T.g.traverse(o=>o.geometry?.dispose())}const G=T.g=new THREE.Group(),M=Moebel.mats();
  const box=(x,y,w,d,z0,z1,m,p=G)=>Moebel.box(p,w,z1-z0,d,m,x+w/2-650,z0,y+d/2-450);
- box(0,0,1300,900,-4,0,M.boden);box(373,36,204,199,0,.6,M.stein);box(616,36,210,199,0,.6,M.stein);
- const at=(x,y,w,h)=>els.some(e=>e.t==='w'&&Math.abs(e.x-x)+Math.abs(e.y-y)+Math.abs(e.w-w)+Math.abs(e.h-h)<1);if(at(373.5,234.5,452.3,10)&&at(576.1,36,10,198.5)&&at(606.1,36,10,198.5)){box(431,233.3,145,1.2,0,H,M.bad);box(574.9,36,1.2,198,0,H,M.bad);box(616.1,233.3,209.7,1.2,0,H,M.bad);box(616.1,36,1.2,198,0,H,M.bad)}
+ box(0,0,1300,900,-4,0,M.boden);box(373,36,204,199,0,.6,M.stein);box(616,36,(els.find(e=>e.bw)?.x||826)-616,199,0,.6,M.stein);
+ const at=(x,y,w,h)=>els.some(e=>e.t==='w'&&Math.abs(e.x-x)+Math.abs(e.y-y)+Math.abs(e.w-w)+Math.abs(e.h-h)<1);const bwand=els.find(e=>e.bw),bb=bwand?bwand.x-616.1:209.7;if(at(576.1,36,10,198.5)&&at(606.1,36,10,198.5)&&bb>90){box(431,233.3,145,1.2,0,H,M.bad);box(574.9,36,1.2,198,0,H,M.bad);box(616.1,233.3,bb,1.2,0,H,M.bad);box(616.1,36,1.2,198,0,H,M.bad)}
  if(isW){const c=box(0,0,1300,900,H,H+12,M.decke);c.userData.skip=true;for(const[x,y]of[[430,600],[560,600],[430,780],[560,780],[760,600],[890,600],[760,780],[600,350],[700,350],[120,330],[270,330],[120,560],[250,760],[930,130],[1100,130],[1000,280],[1060,520],[1180,520],[1060,730],[1180,730],[430,120],[530,180],[680,120],[770,150],[290,120],[930,430]]){const s=Moebel.add(G,new THREE.CylinderGeometry(4,4,.8,14),M.schirm,x-650,H-.4,y-450);s.castShadow=false}}
  const op=[...WIN,...els.filter(e=>e.t==='d').map(d=>({...d,s:0,o:207.5}))];
  const wall=(w,m,id)=>{const p=new THREE.Group();if(id)p.userData.id=id;G.add(p);const v=w.h>w.w,a=v?'y':'x',l=v?'h':'w',cut=op.filter(o=>inside(o,w)).sort((p,q)=>p[a]-q[a]);let q=w[a];const pc=(f,t,z0,z1)=>v?box(w.x,f,w.w,t-f,z0,z1,m,p):box(f,w.y,t-f,w.h,z0,z1,m,p);for(const o of cut){pc(q,o[a],0,H);pc(o[a],o[a]+o[l],0,o.s);pc(o[a],o[a]+o[l],o.s+o.o,H);q=o[a]+o[l]}pc(q,w[a]+w[l],0,H)};
