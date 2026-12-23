@@ -598,5 +598,15 @@ window.Moebel = (() => {
     for (const [x, y, h] of [[1720, 640, 210], [1840, 900, 280], [1690, 1180, 170], [-330, 1010, 230], [-520, 1250, 300]]) { tannli(g, x - 650, -6, y - 450, h * .26, h); }
     g.traverse(o => { o.castShadow = false; }); return g;
   }
-  return { bau, box, aussenhaus, umgebung, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
+  // Garagenfront für die Ankunft: Steinpfeiler, Vordach mit Holzbügen, Schneehang, Geländer auf dem Dach
+  function garagenfront() {
+    mats(); const g = new THREE.Group(), bx = (x, y, w, d, z0, z1, m) => box(g, w, z1 - z0, d, m, x + w / 2 - 650, z0, y + d / 2 - 450);
+    bx(-2600, 1716, 6500, 1700, -9, -1, M.schnee); bx(40, 1716, 1210, 700, -1, 0, M.platte); bx(-2600, -400, 2540, 2060, -12, 152, M.schnee); bx(1360, -400, 2540, 2060, -12, 152, M.schnee); bx(0, 0, 1300, 1716, 254, 264, M.schnee); bx(0, 0, 1300, 900, 264, 500, M.putz);
+    for (const [x, w] of [[0, 65], [305, 73], [618, 72], [930, 80], [1225, 75]]) { bx(x, 1714, w, 34, 0, 236, M.felsblock); const b = box(g, 14, 120, 14, M.balken, x + w / 2 - 650, 150, 1790 - 450); b.rotation.x = .85; bx(x + w / 2 - 8, 1716, 16, 150, 232, 248, M.balken); }
+    bx(-10, 1716, 1320, 8, 206, 254, M.felsblock); const dach = new THREE.Group(); dach.position.set(0, 262, 1700 - 450); dach.rotation.x = .16; g.add(dach); box(dach, 1400, 6, 210, M.laerche, 0, 0, 105); box(dach, 1410, 18, 214, M.dachrand, 0, 6, 105); box(dach, 1396, 26, 204, M.schnee, 0, 24, 104);
+    for (let x = -40; x <= 1340; x += 138) bx(x - 5, 1640, 10, 10, 262, 372, M.balken); for (const y of [290, 318, 346]) bx(-45, 1643, 1390, 5, y, y + 17, M.laerche); bx(-50, 1637, 1400, 17, 372, 378, M.laerche); bx(-50, 1636, 1400, 19, 378, 388, M.schnee);
+    const r = rnd(57); for (let i = 0; i < 46; i++) { const s = 26 + r() * 46, li = i % 2, o = add(g, new THREE.IcosahedronGeometry(s, 0), i % 5 ? M.felsblock : M.schnee, li ? 680 + r() * 260 : -680 - r() * 260, r() * 190, 1190 + r() * 80); o.rotation.set(r() * 6, r() * 6, r() * 6); }
+    g.traverse(o => { o.castShadow = false; }); return g;
+  }
+  return { bau, box, garagenfront, aussenhaus, umgebung, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
 })();
