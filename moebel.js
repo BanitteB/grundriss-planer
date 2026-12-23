@@ -204,6 +204,29 @@ window.Moebel = (() => {
       vase(g, -w / 2 + l * .45, 164, -d / 2 + 14, 1); kissen(g, 15, 17, 15, M.schwarz, -w / 2 + l * .5, 128, -d / 2 + 14); box(g, 24, 3, 17, M.leinen, -w / 2 + l * .5, 92, -d / 2 + 14); add(g, new THREE.SphereGeometry(8, 20, 14), M.kupfer, w * .33, 54, 2); add(g, new THREE.TorusGeometry(8, 2.4, 10, 24), M.chrom, -w * .36, 56, 4);
       box(g, b - 4, 1.5, 2, M.led, x, h - 3, -d / 2 + 6).castShadow = false;
     },
+    // Set als ein Möbel: Lamellenwand mit Waldbild, Bett und Nachttische
+    'Waldwand mit Bett'(g, w, d, h, e) {
+      const teil = (n, bw, bd, bh, x) => { const c = new THREE.Group(); c.position.set(x, 0, -d / 2 + (n === 'Schlafzimmerwand Waldgrün' ? bd / 2 : 9 + bd / 2)); g.add(c); B[n](c, bw, bd, bh, e); }, b = w >= 272 ? 180 : Math.min(160, w), n = Math.min(50, (w - b) / 2 - 2);
+      teil('Schlafzimmerwand Waldgrün', w, 8, h, 0); teil('Bett Waldgrün', b, d - 9, 55, 0);
+      if (n >= 25) for (const q of [-1, 1]) teil('Nachttisch Schubladen', n, 42, 52, q * (b / 2 + n / 2 + 1));
+    },
+    // Einbau über der Heizung: ab 58 cm Tiefe bleibt hinten 25 cm frei
+    'Garderobenwand'(g, w, d, h) {
+      const A = M.anthrazit, hohl = d >= 58 ? 25 : 1, s = Math.min(55, Math.max(28, w * .25)), m = w - 2 * s, t = d - hohl, zb = -d / 2 + hohl, vz = d / 2;
+      const rahmen = (x, y, b, hh) => { box(g, b - 1, hh - 1, 2, A, x, y + .5, vz - 1); for (const q of [-1, 1]) box(g, 6, hh - 1, 1.2, A, x + q * (b / 2 - 3.5), y + .5, vz + .4); for (const yy of [y + .5, y + hh - 6.5]) box(g, b - 13, 6, 1.2, A, x, yy, vz + .4); };
+      box(g, w, 9, d - 5, M.schwarz, 0, 0, -2.5);
+      for (const q of [-1, 1]) { const x = q * (w - s) / 2; box(g, s, h - 17, d - 3, A, x, 9, -1.5); rahmen(x, 9, s, 128); rahmen(x, 137, s, h - 145); box(g, 1.6, 34, 2, M.schwarz, x - q * (s / 2 - 5), 72, vz + 1.6); }
+      box(g, w + 1, 8, d + 1, A, 0, h - 8, 0);
+      box(g, m, 33, t - 3, A, 0, 9, zb + (t - 3) / 2); for (const q of [-1, 1]) { rahmen(q * m / 4, 9, m / 2, 33); box(g, 18, 1.6, 2, M.schwarz, q * m / 4, 33, vz + 1.6); }
+      box(g, m - 1, 8, t - 1, M.beige, 0, 42, zb + t / 2);
+      box(g, m, h - 50, 1, A, 0, 42, zb + .5); lamellen(g, m, h - 95, zb + 2.5, 50, 0, M.latte);
+      box(g, m, 3, t - 4, A, 0, h - 45, zb + (t - 4) / 2);
+      for (const q of [-1, 1]) add(g, new THREE.CylinderGeometry(3.2, 3.2, .6, 18), M.led, q * m * .24, h - 45.4, zb + t * .5).castShadow = false;
+      const n = Math.max(2, Math.round(m / 38)), kb = Math.min(33, m / n - 4), kt = Math.min(28, t - 8);
+      for (let i = 0; i < n; i++) { const x = -m / 2 + m * (i + .5) / n; box(g, kb, 23, kt, M.jute, x, h - 42, zb + kt / 2 + 3); box(g, 9, 3, .6, M.schwarz, x, h - 26, zb + kt + 3.2); }
+      const k = Math.max(3, Math.round(m / 26)); for (let i = 0; i < k; i++) { const x = -m / 2 + m * (i + .5) / k; box(g, 1.6, 13, 1.6, M.stahl, x, 158, zb + 5); box(g, 1.6, 1.6, 7, M.stahl, x, 158, zb + 8); box(g, 1.6, 1.6, 5, M.stahl, x, 169, zb + 7); }
+      const p = Math.max(2, Math.min(4, Math.round(m / 27))); for (let i = 0; i < p; i++) kissen(g, 34, 32, 11, [M.leinen, M.leinen, M.braun, M.stoffD][p < 4 ? i + 1 : i], -m / 2 + 17 + (m - 34) * i / (p - 1), 49, zb + 11, -.22);
+    },
     'Lamellenwand'(g, w, d, h) { box(g, w, h, 1, M.schwarz, 0, 0, -d / 2 + .5); lamellen(g, w, h, 0, 0, 0, M.holz); },
     'Konsole mit Leuchtspiegel'(g, w, d, h) {
       box(g, w * .45, h, 1, M.schwarz, -w * .275, 0, -d / 2 + .5); lamellen(g, w * .45, h, -d / 2 + 2.4, 0, -w * .275, M.holz);
@@ -289,19 +312,19 @@ window.Moebel = (() => {
   function felder(e) {
     const k = e.k || e.n, t = teile(e), L = [], da = (...n) => n.filter(x => t.has(x)), add = (id, name, keys, opt) => { if (keys.length) L.push({ id, name, keys, opt }); };
     const kueche = /^(Küchenzeile|Arbeitsfläche|Halbinsel|Oberschrank schwarz|Kühlschrank|Nische)/.test(k), hp = /Holzplatte/.test(k);
-    add('front', 'Fronten', kueche ? da('schwarz', 'anthrazit', ...(k === 'Kühlschrank' ? ['stein'] : [])) : da('front'), [...HOLZ, ...LACK]);
+    add('front', 'Fronten', k === 'Garderobenwand' ? da('anthrazit') : kueche ? da('schwarz', 'anthrazit', ...(k === 'Kühlschrank' ? ['stein'] : [])) : da('front'), [...HOLZ, ...LACK]);
     if (kueche && !/^(Oberschrank|Kühlschrank)/.test(k)) add('platte', 'Arbeitsplatte', hp ? da('holz') : da('stein'), [...STEIN, ...HOLZ]);
     else if (!/^Pflanze|^Grünpflanze/.test(k)) add('holz', 'Holz', da('holz', 'latte', 'braunHolz'), [...HOLZ, ...LACK]);
     if (/teppich$/i.test(k)) add('stoff', 'Farbe', da('teppich', 'fell', 'jute', 'natur', 'leinen'), STOFF);
     else {
       const neben = /^(Sessel|Stuhl)$/.test(k) ? ['stoffD'] : /^(Pouf|Vorhang)$/.test(k) ? ['leinen'] : /Fell/.test(k) ? ['fell'] : [];
-      add('stoff', /^Bett/.test(k) ? 'Bettwäsche und Kopfteil' : k === 'Vorhang' ? 'Stoff' : 'Bezug', da('stoff', 'beige', 'rotStoff', 'gruen', 'moos', 'leder', ...neben), STOFF);
-      if (/sofa|^Bett|^Etagen|^Sitzbank|Sitznische|^Sessel$|^Fellsessel|^Garderobe/i.test(k)) add('akzent', 'Kissen und Akzente', da('stoffD', 'leinen', 'braun').filter(x => !neben.includes(x)), STOFF);
+      add('stoff', /^Bett|mit Bett$/.test(k) ? 'Bettwäsche und Kopfteil' : k === 'Vorhang' ? 'Stoff' : 'Bezug', da('stoff', 'beige', 'rotStoff', 'gruen', 'moos', 'leder', ...neben), STOFF);
+      if (/sofa|^Bett|mit Bett$|^Etagen|^Sitzbank|Sitznische|^Sessel$|^Fellsessel|^Garderobe/i.test(k)) add('akzent', 'Kissen und Akzente', da('stoffD', 'leinen', 'braun').filter(x => !neben.includes(x)), STOFF);
     }
     add('keramik', 'Farbe', da('eiGrau', 'rot', 'weissGlanz').filter(x => k !== 'Badewanne Ei' || x === 'eiGrau'), KERAMIK);
     if (/^WC$|^Badewanne$/.test(k)) add('keramik', 'Farbe', da('schwarz'), KERAMIK);
     add('metall', /^(Cheminée|Hänge|Rund)/.test(k) ? 'Farbe' : 'Metall', da('guss', 'kupfer').filter(x => /leuchte|lampe|^Cheminée|^Hänge|^Rund/i.test(k)), METALL);
-    add('wand', /Waldgrün$/.test(k) ? 'Wandfarbe' : 'Paneel', da('gruenWand', ...(/^(TV-Wand|Wandregale|Steinwand)/.test(k) ? ['anthrazit'] : [])), [...LACK, ['Olivgrün', 'c:#565b4b', '#565b4b']]);
+    add('wand', /Waldgrün$|^Waldwand/.test(k) ? 'Wandfarbe' : 'Paneel', da('gruenWand', ...(/^(TV-Wand|Wandregale|Steinwand)/.test(k) ? ['anthrazit'] : [])), [...LACK, ['Olivgrün', 'c:#565b4b', '#565b4b']]);
     if (!kueche && !/^(WC|Badewanne|Regendusche|Dusche|Hänge|Cheminée|Rund|Kochfeld|Spüle|Pflanze)/.test(k)) add('korpus', /tisch|stuhl|hocker|Pult|Sessel/i.test(k) ? 'Gestell' : 'Korpus und Metall', da('schwarz', 'stahl'), [...LACK, ['Messing', 'c:#a98545', '#a98545']]);
     return L;
   }
