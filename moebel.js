@@ -887,5 +887,5 @@ window.Moebel = (() => {
     const r = rnd(57); for (let i = 0; i < 46; i++) { const s = 26 + r() * 46, li = i % 2, o = add(g, new THREE.IcosahedronGeometry(s, 0), i % 5 ? M.felsblock : M.schnee, li ? 680 + r() * 260 : -680 - r() * 260, r() * 190, 1190 + r() * 80); o.rotation.set(r() * 6, r() * 6, r() * 6); }
     g.traverse(o => { o.castShadow = false; }); return g;
   }
-  return { bau, box, NZ, garagenfront, aussenhaus, umgebung, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
+  return { TUER: { farbe: [['Weiss', 'c:#efeeea', '#efeeea'], ['Creme', 'c:#e6dfcf', '#e6dfcf'], ['Hellgrau', 'c:#b9bbbc', '#b9bbbc'], ...LACK.filter(o => o[0] !== 'Weiss'), ...HOLZ], griff: METALL }, stoff: (v, k) => { mats(); return /^(c:#[0-9a-f]{6}|h:[a-z]+)$/.test(v || '') ? stoffArt(v, k) : null; }, bau, box, NZ, garagenfront, aussenhaus, umgebung, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
 })();
