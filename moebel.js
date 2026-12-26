@@ -1010,6 +1010,14 @@ window.Moebel = (() => {
   function wandMat(v) { mats(); if (!/^(c:#[0-9a-f]{6}|h:[a-z]+|s:[a-z]+)$/.test(v)) return null; if (v[0] !== 'c') { M.stein0 = M.stein0 || M.stein; return stoffArt(v, 'holz'); } const k = 'wand' + v; return extra[k] = extra[k] || neuMat({ color: v.slice(2), roughness: .95 }); }
   // ---- Aussen: Haus wie auf dem Bild des Projekts, Gelände, Berge, Tannen. Koordinaten wie im 3D-Raum (Plan minus 650 / 450)
   const viele = (g, geo, m, P) => { const I = new THREE.InstancedMesh(geo, m, P.length), o = new THREE.Object3D(); P.forEach(([x, y, z, sx = 1, sy = 1, sz = 1, ry = 0, rz = 0], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); I.setMatrixAt(i, o.matrix); }); I.receiveShadow = true; g.add(I); return I; };
+  // Bewegliche Fensterläden, z = 1 geschlossen, 0 flach an der Fassade
+  function laeden(fenster) {
+    mats(); const g = new THREE.Group(), L = M.laerche, tf = new Map();
+    for (const f of fenster) { const v = f.h > f.w, L0 = v ? f.h : f.w, b = L0 / 2 + .6, p = new THREE.Group(), F = []; p.position.set(f.x + f.w / 2 - 650, 0, f.y + f.h / 2 - 450); if (v) p.rotation.y = f.x > 600 ? Math.PI / 2 : -Math.PI / 2; g.add(p);
+      for (const s of [-1, 1]) { const q = new THREE.Group(); q.position.set(s * (L0 / 2 + 1), 0, 22.6); p.add(q); for (let i = 0; i < 4; i++) box(q, b / 4 - .5, f.o - 1, 2.6, L, -s * b / 4 * (i + .5), f.s + .5, 0); for (const y of [.14, .8]) for (const z of [-1, 1]) box(q, b - 5, 9, 1.4, L, -s * b / 2, f.s + f.o * y, z * 2); F.push([q, s]); }
+      tf.set('f' + f.x + '|' + f.y, { f: 0, set: z => { for (const [q, s] of F) q.rotation.y = s * Math.PI * (1 - z); } }); }
+    g.traverse(o => { o.castShadow = true; o.receiveShadow = true; }); return { g, tf };
+  }
   function aussenhaus(fenster) {
     mats(); const g = new THREE.Group(), H = 240, X = 650, Z = 450, L = M.laerche, U = H + 26, O = U + 285, neig = .4, UB = 175, first = O + X * neig;
     const E = new THREE.BoxGeometry(1, 1, 1); { const uv = E.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * .5, uv.getX(i) * .13); }
@@ -1031,7 +1039,7 @@ window.Moebel = (() => {
     for (const x of [-X + 12, -X * .5, 0, X * .5, X - 12]) { const y = first - Math.abs(x) * neig - 16; box(g, 20, 24, zl - 10, M.balken, x, y - 14, 0); const b = box(g, 13, 150, 13, M.balken, x, y - 118, Z + 54); b.rotation.x = .82; }
     for (const s of [-1, 1]) { zyl(g, 5, 5, O - 6, M.dachrand, s * (X + 6), 0, Z - 16); }
     // Fensterläden im Erdgeschoss
-    for (const f of fenster) { const v = f.h > f.w, L0 = v ? f.h : f.w, b = Math.min(54, L0 / 2), p = new THREE.Group(); p.position.set(f.x + f.w / 2 - 650, 0, f.y + f.h / 2 - 450); if (v) { p.rotation.y = f.x > 600 ? Math.PI / 2 : -Math.PI / 2; } g.add(p); const zz = 20.5; for (const s of [-1, 1]) { const x = s * (L0 / 2 + 5 + b / 2); for (let i = 0; i < 4; i++) box(p, b / 4 - .6, f.o + 4, 2.6, L, x - b / 2 + b / 4 * (i + .5), f.s, zz); for (const y of [.14, .8]) box(p, b - 3, 9, 1.6, L, x, f.s + f.o * y, zz + 2); box(p, 9, f.o + 8, 3, L, s * (L0 / 2 + 1), f.s, zz - 1); } box(p, L0 + 22, 11, 3.6, L, 0, f.s + f.o, zz - .5); if (f.s) box(p, L0 + 22, 6, 12, L, 0, f.s - 6, zz + 3); }
+    for (const f of fenster) { const v = f.h > f.w, L0 = v ? f.h : f.w, p = new THREE.Group(); p.position.set(f.x + f.w / 2 - 650, 0, f.y + f.h / 2 - 450); if (v) { p.rotation.y = f.x > 600 ? Math.PI / 2 : -Math.PI / 2; } g.add(p); const zz = 20.5; for (const s of [-1, 1]) { box(p, 9, f.o + 8, 3, L, s * (L0 / 2 + 1), f.s, zz - 1); } box(p, L0 + 22, 11, 3.6, L, 0, f.s + f.o, zz - .5); if (f.s) box(p, L0 + 22, 6, 12, L, 0, f.s - 6, zz + 3); }
     g.traverse(o => { o.castShadow = false; }); return g;
   }
   const hz = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, glatt2 = t => t * t * (3 - 2 * t);
@@ -1098,5 +1106,5 @@ window.Moebel = (() => {
     const r = rnd(57); for (let i = 0; i < 46; i++) { const s = 26 + r() * 46, li = i % 2, o = add(g, new THREE.IcosahedronGeometry(s, 0), i % 5 ? M.felsblock : M.schnee, li ? 680 + r() * 260 : -680 - r() * 260, r() * 190, 1190 + r() * 80); o.rotation.set(r() * 6, r() * 6, r() * 6); }
     g.traverse(o => { o.castShadow = false; }); return g;
   }
-  return { TUER: { farbe: [['Weiss', 'c:#efeeea', '#efeeea'], ['Creme', 'c:#e6dfcf', '#e6dfcf'], ['Hellgrau', 'c:#b9bbbc', '#b9bbbc'], ...LACK.filter(o => o[0] !== 'Weiss'), ...HOLZ], griff: METALL }, stoff: (v, k) => { mats(); return /^(c:#[0-9a-f]{6}|h:[a-z]+)$/.test(v || '') ? stoffArt(v, k) : null; }, bau, box, NZ, sofaTeile, SOFAF: ALLF, SITZ, HOCH, RSITZ, RHOCH, GESTELL, saison, fotosLaden, raumlicht, kontakt, ladeScans, SCAN, setBeiModell: f => { beiModell = f; }, garagenfront, aussenhaus, umgebung, aussicht, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
+  return { laeden, TUER: { farbe: [['Weiss', 'c:#efeeea', '#efeeea'], ['Creme', 'c:#e6dfcf', '#e6dfcf'], ['Hellgrau', 'c:#b9bbbc', '#b9bbbc'], ...LACK.filter(o => o[0] !== 'Weiss'), ...HOLZ], griff: METALL }, stoff: (v, k) => { mats(); return /^(c:#[0-9a-f]{6}|h:[a-z]+)$/.test(v || '') ? stoffArt(v, k) : null; }, bau, box, NZ, sofaTeile, SOFAF: ALLF, SITZ, HOCH, RSITZ, RHOCH, GESTELL, saison, fotosLaden, raumlicht, kontakt, ladeScans, SCAN, setBeiModell: f => { beiModell = f; }, garagenfront, aussenhaus, umgebung, aussicht, garten, mats, setHolz, add, bild, felder, WAND, wandMat, BODEN, bodenDef, bodenBild, bodenNetz };
 })();
