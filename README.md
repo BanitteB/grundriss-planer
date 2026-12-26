@@ -4,7 +4,8 @@ Wände, Türen und Möbel planen, in 3D ansehen und durchlaufen. Läuft auf Tabl
 
 - `index.html`: Seite und Planer
 - `moebel.js`: 3D-Möbel und Materialien
-- `aussicht.jpg`: Rundblick aus eigenen Fotos
+- `aussicht.jpg`: Rundblick aus eigenen Fotos, `sommer.jpg` die daraus gemalte Sommerfassung
+- `fotos.js`, `modelle/`: Oberflächen und Möbel-Scans von [Poly Haven](https://polyhaven.com), CC0
 - `lib/`: three.js r128 und supabase-js
 - `sw.js`, `manifest.webmanifest`: Installation auf dem Home-Bildschirm und Offline-Betrieb
 
