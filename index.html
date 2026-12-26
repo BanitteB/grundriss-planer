@@ -140,10 +140,7 @@ I('Etagenbett',984,560,100,210,165,{q:3}),...BUERO(),I('Teppich',1096,600,90,140
 GW());return putz(a)};
 const PRE=[
 ['Chalet möbliert','Komplett eingerichtet, viel Holz. Gut für den Rundgang',chalet],
-['Architektenplan','So wie im PDF',()=>cp(BASE)],
-['Halbinsel als Esstisch','90 cm tief mit 4 Sitzplätzen, dazu Sofa',()=>{const a=umbau([...cp(BASE),APO()]);find(a,'Halbinsel').h=90;a.push(...chairs(580,499,4,54).map(c=>({...c,q:2})),I('Sofa',700,600,95,220,80,{q:3}),I('Couchtisch',830,660,60,100,40));return a}],
-['Offene Küche mit Tisch','Halbinsel weg, freistehender Esstisch',()=>{const a=umbau([...cp(BASE),APO()]).filter(e=>e.n!=='Halbinsel');a.push(I('Esstisch',560,560,180,90,75),...chairs(575,513,3,55),...chairs(575,652,3,55).map(c=>({...c,q:2})),I('Sofa',860,600,95,190,80,{q:1}));return a}],
-['Offener Durchgang','Schrank und kurze grüne Wand neben der Küche weg',()=>umbau([...cp(BASE),APO()]).filter(e=>!(e.x>814&&e.x<815&&e.y>350))]];
+['Architektenplan','Nur Wände, Türen und Fenster, ganz ohne Möbel, Küche und Bäder',()=>cp(BASE).filter(e=>e.t!=='i'),1]];
 // Katalog: Name, Breite, Tiefe, Höhe, Optionen
 const RD={c:1},VV={v:1};
 const MO=(n,w,d,z,o)=>[n,w,d,z,{k:'Modul',...o}],KU=(n,kt,kf,w,z,o={},d=kt==='ober'?35:60)=>[n,w,d,z,{k:'Küchenmodul',kt,kf,...(kt==='ober'?{o:145}:{}),...o}];
@@ -329,7 +326,7 @@ function etage(y,still){mL2=[];const x=y==='te'?'eg':y,wt=ter;if(x===stock&&(y==
 const hoehe=()=>document.documentElement.style.setProperty('--ph',is3?1010:Math.round(V.h)),kam3=()=>{if(!T)return;const x=stock==='ug';T.ct.target.set(...(ter?[110,0,560]:x?[-60,0,360]:[0,0,60]));T.ca.position.set(...(ter?[260,1050,1650]:x?[-60,2350,1250]:[150,1150,1050]));T.ct.update()};
 function listen(){$('wr').replaceChildren();for(const[v,t]of[['*',stock==='ug'?'Alle Räume':'Alle Räume und Fassade'],...Object.keys(RR).map(r=>[r,r])]){const o=document.createElement('option');o.value=v;o.textContent=t;$('wr').append(o)}$('wr').value=stock==='ug'?'Keller':ter?'Terrasse':'Séjour';$('ws').value='*';
  $('jump').length=1;GO.forEach(([n],i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('jump').append(o)});
- $('pre').replaceChildren();(stock==='ug'?PRE_UG:ter?PRE_TE:PRE).forEach(([n,t,f])=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=n;s.textContent=t;b.append(s);b.onclick=()=>{change(()=>{if(stock==='ug')els=f();else if(ter){els=els.filter(e=>!(e.t==='i'&&draussen(e)));els.push(...f().map(e=>({...e,id:nid()})))}else{const r=els.filter(e=>e.t==='i'&&draussen(e)),c=farbW()?.bo?.c;const hf=hTr()?.hf;els=[...f(),...r];const w=farbW();if(w&&hf)w.hf=hf;if(w){w.bo={...w.bo};c?w.bo.c=c:delete w.bo.c}}sel=null});note=`«${n}» geladen. Mit Rückgängig kommst du zurück.`;draw()};$('pre').append(b)})}
+ $('pre').replaceChildren();(stock==='ug'?PRE_UG:ter?PRE_TE:PRE).forEach(([n,t,f,leer])=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=n;s.textContent=t;b.append(s);b.onclick=()=>{change(()=>{if(stock==='ug')els=f();else if(ter){els=els.filter(e=>!(e.t==='i'&&draussen(e)));els.push(...f().map(e=>({...e,id:nid()})))}else{const da=els.filter(e=>e.t==='i'&&draussen(e)),r=leer?[]:da.length?da:TE.a().map(e=>({...e,id:nid()})),c=farbW()?.bo?.c;const hf=hTr()?.hf;els=[...f(),...r];const w=farbW();if(w&&hf)w.hf=hf;if(w){w.bo={...w.bo};c?w.bo.c=c:delete w.bo.c}}sel=null});note=`«${n}» geladen. Mit Rückgängig kommst du zurück.`;draw()};$('pre').append(b)})}
 const allow=e=>edit==='all'||(e.t==='i')===(edit==='i');
 const inst=e=>e.n==='Installation',locked=e=>!!(e.f||e.fr||inst(e));
 const walls=()=>[...FIX,LIFT,...els.filter(e=>e.t==='w')];
