@@ -448,7 +448,9 @@ window.Moebel = (() => {
         if (q.t === 'klappe') { const p = new THREE.Group(); p.position.set(0, q.y + q.H, vz); p.rotation.x = -a * 1.45; g.add(p); tafel(p, w, 0, -q.H, 0, q.lin, 'u'); } else tueren(q.y, q.H, false, q.lin);
         if (a > 0) { const n = q.iz || 0; if (n) { const p = (q.H - 3) / n; for (let i = 0; i < n; i++) { const ic = new THREE.Group(); ic.position.z = a * (d - 15) * (.62 - .4 * i / Math.max(1, n)); g.add(ic); lade(ic, q.y + 2 + i * p, Math.min(p - 2, 30), i === n - 1 && n > 1 ? q.ii || 'besteck' : q.in, 1); } } else if (/^abfall/.test(q.in || '')) fuell(g, q.in, w - 12, d - 20, q.y + 2, q.H - 26, 2); else { const m2 = Math.max(1, Math.round(q.H / 34)), p = q.H / m2; for (let i = 0; i < m2; i++) { if (i) box(g, w - 4, 1.6, d - 10, I, 0, q.y + i * p, -3); fuell(g, q.in, w - 9, d - 16, q.y + i * p + 1.8, p - 5, -3); } } }
       } };
+    if (kf === 'platte') { platt(); return; }
     if (S && kf !== 'bar' && kf !== 'eck') box(g, w, S, d - 9, M.anthrazitD, 0, 0, -4.5);
+    if (kf === 'blende' && kt !== 'unter') { box(g, w, hh, d - 4, F, 0, S, -1); return; }
     if (kt === 'unter') {
       if (kf === 'bar') { platt(); box(g, w, h - 4, 2, F, 0, 0, -d / 2 + 1); for (const s of [-1, 1]) box(g, 3, 3, d * .6, M.stahl, s * (w / 2 - 12), h - 8, -d * .12); return; }
       if (kf === 'blende') { box(g, w, hh, d - 4, F, 0, S, -1); if (top) platt(); return; }
