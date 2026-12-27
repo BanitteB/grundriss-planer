@@ -415,8 +415,35 @@ window.Moebel = (() => {
     else for (const [p, q, r] of [[-1, -.22, 9.2], [-1, .18, 7.4], [1, -.22, 7.4], [1, .18, 9.2]]) ring(p * (b / 4 + m / 2), q * t, r);
     bed(); if (abzug) { box(g, 13, .5, t * .84, M.schwarz, x, y + .8, z - 1); for (let i = 0; i < 9; i++) box(g, 11, .5, 1.1, M.stahl, x, y + 1.2, z - 1 - t * .36 + i * t * .09); }
   }
-  const GERAET = /^(backofen|kompakt|dampf|mikro|kaffee|waerme)$/;
-  function geraetFront(g, w, H, y, vz, t) {
+  // Zubehör im Schrank: nur was man sieht, der Rest steht in der Liste
+  function zubInnen(g, w, d, h, Z, a, S, vz, M) {
+    const F = M.front, da = k => Z.includes(k);
+    for (const k of ['sockel', 'napf', 'tritt', 'sauger']) if (da(k) && S) { const c = new THREE.Group(); c.position.z = k === 'sauger' ? 0 : a * (d - 22); g.add(c); box(c, Math.min(w - 2, k === 'sauger' ? 24 : 999), S - 1.6, 1.8, F, 0, .8, vz - 2.6); if (k === 'sauger') { box(c, 18, 2.4, 1, M.schwarz, 0, 2, vz - 1.4); continue; } if (a > 0) { box(c, w - 8, 1, d - 22, M.holz, 0, 1.6, -4); if (k === 'napf') for (const s of [-1, 1]) zyl(c, 8, 7, 4.5, M.chrom, s * Math.min(12, w * .2), 2.6, d * .12); if (k === 'sockel') fuell(c, 'bleche', w - 12, d - 28, 2.6, 6, -4); if (k === 'tritt') { box(c, Math.min(44, w - 10), 2, 26, M.holz, 0, 21, d * .1); for (const s of [-1, 1]) box(c, 2, 19, 24, M.anthrazit, s * Math.min(20, w / 2 - 7), 2, d * .1); } } }
+    if (da('tisch') || da('brett') || da('buegel')) { const c = new THREE.Group(), y = h - 11, l = da('tisch') ? d + 20 : d - 12; c.position.z = a * (da('tisch') ? l : l - 6); g.add(c); box(c, w - 1.2, 3, 2, F, 0, y, vz); if (a > 0) { box(c, w - 6, 2.6, l, da('buegel') ? M.leinen : M.holz, 0, y, vz - l / 2); if (da('tisch')) box(c, 3, y, 3, M.stahl, 0, 0, vz - 4); } }
+    if (da('licht')) box(g, w - 6, 1, 1.2, M.led, 0, h - 6, vz - 5).castShadow = false;
+    if (da('tuch') && a > 0) { const c = new THREE.Group(); c.position.z = a * 26; g.add(c); for (const s of [-1, 1]) { box(c, 1.4, 1.4, d * .7, M.chrom, s * 5, h * .72, 0); box(c, 1, 34, d * .4, s > 0 ? M.leinen : M.jute, s * 5, h * .72 - 34, 0); } }
+    if (da('lift') && a > 0) { const c = new THREE.Group(); c.position.set(0, h - 8, vz + 24); g.add(c); box(c, w - 10, 2.4, 40, M.holz, 0, 0, 0); box(c, 20, 6, 30, M.leinen, 0, 2.4, 0); box(c, 9, 20, 10, M.leinen, 0, 8, -9); box(c, 11, 11, 32, M.leinen, 0, 27, 0); zyl(c, 9, 7, 13, M.chrom, 0, 8, 8); }
+  }
+  // Zubehör in der Platte und an der Wand, Nullpunkt ist der Boden des Teils
+  function zubehoer(g, w, d, h, e) { const k = e.zk, a = +e.auf || 0, R = (r1, H, m, x = 0, y = 0, z = 0) => zyl(g, r1, r1, H, m, x, y, z);
+    if (k === 'dose') { R(5.4, .5, M.chrom); const H = a > 0 ? 24 : 3; R(4.4, H, M.anthrazit); R(4.6, .8, M.chrom, 0, H); if (a > 0) for (const y of [4, 11, 18]) { const o = zyl(g, 2.4, 2.4, .5, M.schwarz, 0, 0, 0); o.rotation.x = Math.PI / 2; o.position.set(0, y + 1.5, 4.3); } return; }
+    if (k === 'dosef') { box(g, w, .6, d, M.anthrazit, 0, 0, 0); if (a > 0) { const o = box(g, w, .8, d, M.anthrazit, 0, 0, 0); o.position.set(0, d / 2, -d / 2); o.rotation.x = -1.3; } for (const s of [-1, 1]) R(2.6, .75, M.schwarz, s * w * .24); return; }
+    if (k === 'qi') { R(w / 2, .3, M.schwarzGlas); R(1.2, .4, M.led).castShadow = false; return; }
+    if (k === 'kocher' || k === 'trink') { const H = k === 'kocher' ? 32 : 24, m = k === 'kocher' ? M.schwarz : M.chrom; R(2.6, 2, m); R(1.4, H, m); const t = new THREE.TorusGeometry(6.5, 1.2, 8, 20, Math.PI); const o = add(g, t, m, 0, H, 6.5); o.rotation.y = -Math.PI / 2; R(1.2, 6, m, 0, H - 6, 13); if (k === 'kocher') box(g, 2, 2, 6, M.kupfer, 3.4, 10, 0); return; }
+    if (k === 'seife') { R(2.2, 1, M.chrom); R(1, 7, M.chrom); box(g, 1.6, 1.4, 8, M.chrom, 0, 7, 3); return; }
+    if (k === 'glas') { R(6, 1, M.chrom); R(4.6, 1.3, M.schwarz); return; }
+    if (k === 'schacht') { if (a > 0) { R(w / 2, .4, M.chrom); R(w / 2 - 1.4, .6, M.schwarz); const o = zyl(g, w / 2 - 1, w / 2 - 1, .8, M.chrom, 0, 0, 0); o.position.set(w * .9, .6, 0); } else { R(w / 2, .7, M.chrom); R(1.4, 1.4, M.stahl); } return; }
+    if (k === 'waage') { box(g, w, .4, d, M.schwarzGlas, 0, 0, 0); box(g, 6, .5, 2, M.led, 0, 0, d / 2 - 3).castShadow = false; return; }
+    if (k === 'rillen') { for (let i = 0; i < 8; i++) box(g, .7, .3, d, M.anthrazit, -w / 2 + w * (i + .5) / 8, 0, 0); return; }
+    if (k === 'kraut') { box(g, w, 10, d, M.anthrazit, 0, 0, 0); for (let i = 0; i < Math.round(w / 9); i++) { const x = -w / 2 + 5 + i * 9; for (let j = 0; j < 5; j++) add(g, new THREE.SphereGeometry(2.6, 8, 6), M.blatt, x + Math.cos(j * 1.9 + i) * 2.4, 12 + j % 3 * 2.6, Math.sin(j * 2.3 + i) * 2.4); } for (const s of [-1, 1]) box(g, 1.2, 40, 1.2, M.schwarz, s * (w / 2 - 1), 0, -d / 2 + 1); box(g, w, 2, 5, M.schwarz, 0, 40, -d / 2 + 2.5); box(g, w - 4, .5, 2, M.led, 0, 39.4, -d / 2 + 3).castShadow = false; return; }
+    if (k === 'steck') { box(g, w, 5, d, M.anthrazit, 0, 0, 0); for (let x = -w / 2 + 6; x < w / 2 - 4; x += 8) { const o = zyl(g, 2.2, 2.2, .4, M.schwarz, 0, 0, 0); o.rotation.x = Math.PI / 2; o.position.set(x, 2.5, d / 2 + .1); } return; }
+    if (k === 'reling') { const o = zyl(g, .8, .8, w, M.schwarz, 0, 22, 0); o.rotation.z = Math.PI / 2; for (let i = 0; i < Math.round(w / 12); i++) { const x = -w / 2 + 8 + i * 12, H = 14 + i % 3 * 3; box(g, .6, 3, .6, M.schwarz, x, 19, 1); box(g, 1.2, H * .6, .5, M.holz, x, 19 - H * .6, 1); box(g, 4, H * .4, .5, M.chrom, x, 19 - H, 1); } return; }
+    if (k === 'messer') { box(g, w, 4.5, 2, M.holz, 0, 12, 0); for (let i = 0; i < Math.floor(w / 8); i++) { const x = -w / 2 + 5 + i * 8, H = 11 + i % 3 * 3; box(g, 2.8, H, .3, M.chrom, x, 14 - H * .5, 1.3); box(g, 2, 9, 1.6, M.schwarz, x, 14 + H * .5, 1.3); } return; }
+    if (k === 'led') { box(g, w, 1, 2, M.led, 0, 0, 0).castShadow = false; return; }
+    if (k === 'tablet') { box(g, w, 17, 1, M.schwarzGlas, 0, 3, 1.5); box(g, w, 2, 4, M.holz, 0, 0, 2); return; }
+    box(g, w, h, d, M.chrom, 0, 0, 0); }
+  const GERAET = /^(backofen|kompakt|dampf|mikro|kaffee|waerme|vakuum)$/;
+  function geraetFront(g, w, H, y, vz, t) { if (t === 'vakuum') t = 'waerme';
     const b = w - 1, v = vz + 1, G = M.schwarzGlas; box(g, b, H - .4, 2, M.tv, 0, y + .2, vz - .2);
     if (t === 'waerme') { box(g, b - 1.4, H - 1.6, .5, G, 0, y + .8, v); box(g, 14, .8, 1, M.chrom, 0, y + H - 2.6, v + .5); return; }
     if (t === 'mikro') { box(g, b * .74, H - 5, .5, G, -b * .11, y + 2.5, v); box(g, b * .15, H - 5, .5, M.anthrazitD, b * .39, y + 2.5, v); box(g, b * .11, 2.6, .3, M.led, b * .39, y + H - 8, v + .4).castShadow = false; for (let i = 0; i < 6; i++) box(g, 2, 1.4, .4, M.stahl, b * .39 + (i % 2 - .5) * 3.6, y + H - 13 - (i >> 1) * 3.4, v + .3); box(g, 1.2, H * .6, 2, M.chrom, b * .24, y + H * .2, v + 1.4); return; }
@@ -440,6 +467,16 @@ window.Moebel = (() => {
       for (const q of L) { if (a > 0 && q.y > S + 1) box(g, w - 3.6, 1.6, d - 7, I, 0, q.y - .8, -2.5);
         if (GERAET.test(q.t)) { geraetFront(g, w, q.H, q.y, vz, q.t); continue; }
         if (q.t === 'fix') { let Y = q.y; for (const H of q.lin) { kfront(g, w, H, 0, Y, vz, e, '0'); Y += H; } continue; }
+        if (q.t === 'leer') { if (q.y > S + 1) box(g, w - 3.6, 1.8, d - 5, HI, 0, q.y - .9, -1.5); continue; }
+        const boeden = (n, key) => { for (let i = 0; i < n; i++) { const Y = q.y + q.H * i / n; if (i || q.y > S + 1) box(g, w - 3.6, 1.8, d - 7, HI, 0, Y - (i ? .9 : 0), -2.5); if (key && key !== 'leer') fuell(g, key, w - 9, d - 18, Y + 1.6, q.H / n - 4, 0); } };
+        if (q.t === 'offen') { boeden(q.n || Math.max(1, Math.round(q.H / 34)), q.in); continue; }
+        if (q.t === 'glas') { boeden(q.n || Math.max(1, Math.round(q.H / 32)), q.in || 'glas'); tueren(q.y, q.H, true); continue; }
+        if (q.t === 'wein') { const n = Math.max(2, Math.floor((q.H - 6) / 12)); for (let i = 0; i < n; i++) for (let k = 0; k * 10 < w - 14; k++) { const f = zyl(g, 3.6, 3.6, d * .5, k % 3 ? M.flasche : M.braunGlas, 0, 0, 0); f.rotation.x = Math.PI / 2; f.position.set(-w / 2 + 9 + k * 10, q.y + 7 + i * (q.H - 8) / n, 0); } box(g, w - 5, 1, 2, M.led, 0, q.y + q.H - 3, vz - 5).castShadow = false; tuer(-w / 2, w, !e.re, q.y, q.H, true); continue; }
+        if (q.t === 'kuehl' || q.t === 'gefrier') { if (a > 0) { const ti = q.t === 'gefrier', n = Math.max(2, Math.round(q.H / (ti ? 24 : 30))); box(g, w - 4, q.H - 2, 1.2, M.weissGlanz, 0, q.y + 1, -d / 2 + 5); for (const s of [-1, 1]) box(g, 2, q.H - 2, d - 10, M.weissGlanz, s * (w / 2 - 3), q.y + 1, 0); for (let i = 0; i < n; i++) { const Y = q.y + 2 + i * (q.H - 4) / n; if (ti) box(g, w - 9, (q.H - 4) / n - 2, d - 14, M.glas, 0, Y, 2); else { box(g, w - 8, 1, d - 14, M.glas, 0, Y, 0); if (i) fuell(g, ['dosen', 'flaschen', 'schalen'][i % 3], w - 14, d - 24, Y + 1.2, (q.H - 4) / n - 4, 0); } } box(g, w - 12, 1.4, 1.4, M.led, 0, q.y + q.H - 4, d / 2 - 14).castShadow = false; } tuer(-w / 2, w, !e.re, q.y, q.H, false, q.lin); continue; }
+        if (q.t === 'apo') { const c = new THREE.Group(), n = Math.max(2, Math.round(q.H / 38)), b = w - (w < 24 ? 3.4 : 8); c.position.z = a * (d - 14); g.add(c); tafel(c, w, 0, q.y, vz, q.lin, 'q'); if (a > 0) for (let i = 0; i < n; i++) { const Y = q.y + 3 + i * (q.H - 6) / n; box(c, b, 1.4, dd, HI, 0, Y, -4); for (const s of [-1, 1]) box(c, .8, 6, dd, M.chrom, s * (b / 2 - .4), Y + 1, -4); fuell(c, q.in && q.in !== 'leer' ? q.in : ['vorrat', 'dosen', 'flaschen'][i % 3], b - 2, dd - 5, Y + 1.6, (q.H - 6) / n - 5, -4); } continue; }
+        if (q.t === 'roll') { const Z = Math.round(q.H / 3.6), auf = a > 0 ? Math.max(1, Math.round(Z * .14)) : Z; fuell(g, 'geraet', w - 10, d - 18, q.y + 2, q.H - 6, 0); for (let i = 0; i < auf; i++) { const h1 = q.H / Z; box(g, w - .4, h1 - .35, 1.4, F, 0, q.y + q.H - (i + 1) * h1, vz); } continue; }
+        if (q.t === 'besen') { if (a > 0) { for (const [x, h1, m1] of [[-w * .22, .8, M.holz], [w * .02, .74, M.chrom], [w * .24, .55, M.anthrazit]]) { zyl(g, 1.3, 1.3, q.H * h1, m1, x, q.y + 8, -d * .1); box(g, Math.min(24, w * .3), 6, 8, M.anthrazit, x, q.y + 2, -d * .1); } } tueren(q.y, q.H, false, q.lin); continue; }
+        if (q.t === 'dunst') { box(g, w - 4, 3, d - 4, M.schwarzGlas, 0, q.y + .2, 0); box(g, w * .4, .4, 2, M.led, 0, q.y, vz - 6).castShadow = false; tueren(q.y + 3.4, q.H - 3.4, false); continue; }
         if (q.t === 'nische') { box(g, w - 3.6, q.H - 2, 1.2, HI, 0, q.y + 1, -d / 2 + 2); box(g, w - 3.6, 1.8, d - 3, HI, 0, q.y - .4, -1); box(g, w - 8, .8, 2, M.led, 0, q.y + q.H - 2.4, -d / 2 + 8).castShadow = false; fuell(g, q.in || 'geraet', w - 10, d - 18, q.y + 1.5, q.H - 6, 2); continue; }
         if (q.t === 'gs') { const p = new THREE.Group(); p.position.set(0, q.y, vz); p.rotation.x = a * 1.45; g.add(p); tafel(p, w, 0, 0, 0, q.lin, 'q'); if (a > 0) { box(p, w - 5, q.H - 6, 1.4, M.chrom, 0, 3, -1.8); for (const y of [q.y + 14, q.y + 42]) { box(g, w - 8, 1, d - 14, M.chrom, 0, y, -2); for (let i = 0; i < 7; i++) { const ob = y > q.y + 30, t = zyl(g, ob ? 3 : 9, ob ? 2.6 : 9, ob ? 9 : 1.2, ob ? M.glas : M.weissGlanz, 0, 0, 0); if (!ob) t.rotation.z = Math.PI / 2 - .2; t.position.set(-w / 2 + 11 + i * (w - 22) / 6, y + (ob ? 5.5 : 10), (i % 2) * 14 - 8); } } } else box(g, 1, .4, 3, M.led, 0, .4, vz).castShadow = false; continue; }
         const lade = (c, y, H, key, x) => { const sh = Math.max(6, Math.min(/^abfall/.test(key || '') ? 9 : 19, H * .5)); box(c, w - 6, 1.2, dd, HI, 0, y, -4); for (const s of [-1, 1]) box(c, 1.4, sh, dd, HI, s * (w / 2 - 3.7), y, -4); box(c, w - 6, sh, 1.4, HI, 0, y, -4 - dd / 2 + .7); if (x) box(c, w - 6, Math.min(sh, 8), 1.4, HI, 0, y, -4 + dd / 2 - .7); fuell(c, key, w - 10, dd - 5, y + 1.3, H - 3, -4); };
@@ -451,6 +488,8 @@ window.Moebel = (() => {
     if (kf === 'platte') { platt(); if (e.ks) for (const s of [-1, 1]) box(g, 3, 3, d * .6, M.stahl, s * Math.max(0, w / 2 - 12), h - 8, -d * .12); return; }
     if (kf === 'wange') { box(g, w, h, d, F, 0, 0, 0); return; }
     if (S && kf !== 'bar' && kf !== 'eck') box(g, w, S, d - 9, M.anthrazitD, 0, 0, -4.5);
+    if (e.zi) zubInnen(g, w, d, h, e.zi, a, S, vz, M);
+    if (kf === 'frei') { if (top) platt(); kasten(true); fronten(); return; }
     if (kf === 'blende' && kt !== 'unter') { box(g, w, hh, d - 4, F, 0, S, -1); return; }
     if (kt === 'unter') {
       if (kf === 'bar') { platt(); box(g, w, h - 4, 2, F, 0, 0, -d / 2 + 1); for (const s of [-1, 1]) box(g, 3, 3, d * .6, M.stahl, s * (w / 2 - 12), h - 8, -d * .12); return; }
@@ -830,6 +869,7 @@ window.Moebel = (() => {
     Bergpanorama(g, w, d, h) { berge(g, w, h, -d / 2 + 1, 70); },
     'Steinwand'(g, w, d, h) { box(g, w, h, d - 2, M.anthrazit, 0, 0, -1); const r = rnd(9); for (let y = 0; y < h - 1;) { const b = 9 + r() * 9; for (let x = -w / 2; x < w / 2 - 1;) { const l = Math.min(18 + r() * 34, w / 2 - x); box(g, l - 1, Math.min(b, h - y) - 1, 1 + r() * 3, r() > .5 ? M.platte : M.bad, x + l / 2, y, d / 2 - 1.5); x += l; } y += b; } },
     Deckenbalken(g, w, d, h) { box(g, w, Math.min(20, 240 - h + 20), d, M.braunHolz, 0, 220, 0); },
+    'Küchenzubehör'(g, w, d, h, e) { zubehoer(g, w, d, h, e); },
     Rundteppich(g, w, d) { const o = zyl(g, .5, .5, 1.6, M.teppich, 0, 0, 0, 64); o.scale.set(w, 1, d); },
     Hochflorteppich(g, w, d) { box(g, w, 1.5, d, M.fell, 0, 0, 0); for (let i = 0; i < 260; i++) { const a = zufall(i), b = zufall(i + 999), o = box(g, 9, 2.2, 9, M.fell, (a - .5) * (w - 10), 1, (b - .5) * (d - 10)); o.rotation.y = a * 9; } },
     'Bordürenteppich'(g, w, d) { box(g, w, 1.4, d, M.leinen, 0, 0, 0); box(g, w - 26, 1.6, d - 26, M.teppich, 0, .1, 0); box(g, w - 34, 1.8, d - 34, M.leinen, 0, .1, 0); },
