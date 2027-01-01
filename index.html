@@ -914,8 +914,9 @@ let GO=[['Eingang',75,330,1.6],['Küche',480,375,1.45],['Séjour',420,540,2.15],
 // Tour: vor der Garage ankommen, durch Garage und Waschküche zum Lift, durch die ganze Wohnung, zum Schluss auf die Terrasse
 let TOUR=[];const TOURW=[['ug','Garage'],['ug','Waschküche'],['ug','Keller'],['ug','Lift'],...['Hall','Bad links','Eingang','Küche','Chambre 3','Chambre 2','Bad rechts','Chambre 1','Essplatz','Séjour','Terrasse','Terrasse rechts','Terrasse, Blick zum Haus','Am Feuer'].map(n=>['eg',n])];
 // Lift: Tür zu, hochfahren, Geschoss wechseln, Tür auf
-function liftfahrt(dt){const L=()=>els.find(d=>d.lf),f=drehe(1.57,dt);if(tour.da>0||f<.25)tour.da+=dt*1.45;const z=tour.da;pl.p+=(-.04-pl.p)*(1-Math.exp(-dt*.8));if(z>1.4&&!tour.zu&&stock==='ug'){tour.zu=1;auto.delete(L()?.id);dreht()}
- if(z>2.7&&stock==='ug'){tour.text='Lift: Untergeschoss → Wohnung';tour.ruck=0}
+function liftfahrt(dt){const L=()=>els.find(d=>d.lf),f=drehe(1.57,dt);if(tour.da>0||f<.25)tour.da+=dt;const z=tour.da;pl.p+=(-.04-pl.p)*(1-Math.exp(-dt*.8));if(z>1.4&&!tour.zu&&stock==='ug'){tour.zu=1;auto.delete(L()?.id);dreht()}
+ if(z>2.7&&stock==='ug'){tour.text='Lift: Untergeschoss → Wohnung'}
+ if(z>2.7&&z<6.5)tour.ruck=ruhig?0:Math.sin(z*31)*.12*Math.min(1,(6.5-z)/.5)+(z<3.3?-1.2*Math.sin((z-2.7)/.6*Math.PI):0)+(z>5.9?.8*Math.sin((z-5.9)/.6*Math.PI):0)
  if(z>5.8&&stock==='ug'){etage('eg',1);auto.clear();nahT.clear();pl.x=140;pl.y=116;redraw()}
  if(z>6.5&&tour.zu&&stock==='eg'){tour.zu=0;tour.ruck=0;tour.text='';const d=L();if(d){auto.add(d.id);dreht()}}
  if(z>8){tour.lift=0;naechster()}}
